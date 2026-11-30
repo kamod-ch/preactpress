@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.1
+
+### Patch Changes
+
+- 06c33a5: Update runtime dependency `vite` to ^8.4.0.
+
 All notable changes to PreactPress are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/) for the published `@kamod-ch/preactpress` package. Document user-visible behavior changes, migration notes, and deprecations here before cutting a release.
