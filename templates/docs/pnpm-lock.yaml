@@ -205,13 +205,13 @@ packages:
     resolution: {directory: ../../packages/plugin-mermaid, type: directory}
     engines: {node: '>=20'}
     peerDependencies:
-      '@kamod-ch/preactpress': '>=2.2.0'
+      '@kamod-ch/preactpress': '>=3.3.1'
 
   '@preactpress/plugin-playground@file:../../packages/plugin-playground':
     resolution: {directory: ../../packages/plugin-playground, type: directory}
     engines: {node: '>=20'}
     peerDependencies:
-      '@kamod-ch/preactpress': '>=2.2.0'
+      '@kamod-ch/preactpress': '>=3.3.1'
       preact: '>=10.0.0'
 
   '@prefresh/babel-plugin@0.5.4':
