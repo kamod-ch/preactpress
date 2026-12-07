@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.2
+
+### Patch Changes
+
+- 4cea700: Update runtime dependencies (preact, vite, node-html-parser).
+
 ## 3.3.1
 
 ### Patch Changes
