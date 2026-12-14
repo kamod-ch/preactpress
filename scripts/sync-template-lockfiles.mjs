@@ -18,9 +18,7 @@ const check = process.argv.includes("--check");
 
 for (const template of templates) {
   const cwd = path.join(packageRoot, "templates", template);
-  const args = check
-    ? ["install", "--frozen-lockfile"]
-    : ["install", "--no-frozen-lockfile"];
+  const args = check ? ["install", "--frozen-lockfile"] : ["install", "--no-frozen-lockfile"];
   console.log(`${check ? "Checking" : "Syncing"} templates/${template}...`);
   const result = spawnSync("pnpm", args, { cwd, stdio: "inherit" });
   if (result.status !== 0) {
