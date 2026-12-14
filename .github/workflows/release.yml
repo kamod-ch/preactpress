@@ -5,12 +5,63 @@ on:
     branches:
       - main
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
+    name: Release packages
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
       id-token: write
-    uses: kamod-ch/.github/.github/workflows/release.yml@main
-    secrets:
-      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.BOT_TOKEN }}
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install npm for trusted publishing
+        run: npm install -g npm@11
+
+      - name: Install dependencies and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Create release PR or publish to npm
+        id: changesets
+        uses: changesets/action@v2
+        with:
+          github-token: ${{ secrets.BOT_TOKEN }}
+          version-script: pnpm run version-packages
+          publish-script: pnpm changeset publish
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
+        env:
+          NPM_CONFIG_PROVENANCE: true
+
+      - name: Enable auto-merge for version PR
+        if: steps.changesets.outputs.pr-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOT_TOKEN }}
+          PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/branches/${GITHUB_REF_NAME}/protection" >/dev/null 2>&1; then
+            gh pr merge "$PR_NUMBER" --auto --squash
+          else
+            echo "Branch protection is not configured; leaving release PR #$PR_NUMBER open for manual merge."
+          fi

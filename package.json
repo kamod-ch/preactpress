@@ -91,7 +91,7 @@
     "release:plugins": "node ./scripts/release-plugins.mjs",
     "release:plugins:dry": "node ./scripts/release-plugins.mjs --dry",
     "changeset": "changeset",
-    "version-packages": "changeset version",
+    "version-packages": "changeset version && pnpm run sync:template-lockfiles",
     "release:check": "pnpm verify",
     "release:publish": "node ./scripts/publish-all.mjs",
     "release:publish:dry": "node ./scripts/publish-all.mjs --dry-run",

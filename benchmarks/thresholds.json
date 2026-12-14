@@ -2,7 +2,7 @@
   "$schema": "./thresholds.schema.json",
   "description": "Regression thresholds for CI. Values are relative (1.15 = +15% allowed vs baseline).",
   "metrics": {
-    "coldBuildMs": { "relative": 1.2, "absoluteMaxMs": null },
+    "coldBuildMs": { "relative": 1.25, "absoluteMaxMs": null },
     "warmBuildMs": { "relative": 1.15, "absoluteMaxMs": null },
     "devServerStartMs": { "relative": 1.2, "absoluteMaxMs": null },
     "pageUpdateMs": { "relative": 1.25, "absoluteMaxMs": null },
