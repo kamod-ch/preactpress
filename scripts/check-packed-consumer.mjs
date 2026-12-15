@@ -157,10 +157,17 @@ async function replaceWorkspaceProtocols(tarballs, work) {
       const deps = pkg[field];
       if (!deps) continue;
       for (const [dep, spec] of Object.entries(deps)) {
-        if (typeof spec !== "string" || !spec.startsWith("workspace:")) continue;
+        if (typeof spec !== "string") continue;
+        const linked = spec.startsWith("workspace:") || spec.startsWith("file:");
+        if (!linked) continue;
         const replacement = tarballs.get(dep);
-        if (!replacement) fail(`${name} depends on unpacked ${dep}@${spec}`);
-        deps[dep] = `file:${replacement}`;
+        if (!replacement) {
+          if (spec.startsWith("workspace:")) fail(`${name} depends on unpacked ${dep}@${spec}`);
+          continue;
+        }
+        const rewritten = `file:${replacement}`;
+        if (spec === rewritten) continue;
+        deps[dep] = rewritten;
         changed = true;
       }
     }

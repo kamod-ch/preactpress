@@ -114,6 +114,20 @@ export function preactPressPlugin(site: SiteConfig): Plugin {
     if (Object.keys(site.rewrites).length > 0) {
       applyRouteRewrites(routeToFile, site.rewrites);
     }
+    const extended = await applyPluginsExtendRoutes(
+      site,
+      [...routeToFile.values()].map((file) => ({
+        route: file.route,
+        file: file.file,
+        kind: file.kind,
+      })),
+      { command: pipeline.command, mode: pipeline.mode },
+    );
+    for (const entry of extended) {
+      if (routeToFile.has(entry.route)) continue;
+      if (entry.kind !== "markdown" && entry.kind !== "mdx") continue;
+      routeToFile.set(entry.route, entry);
+    }
     catalog = { routeToFile, dynamicRoutes, pageDataByRoute };
   }
 

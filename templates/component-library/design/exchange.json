@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "preactpress-component-library#Button",
+      "identity": {
+        "packageName": "preactpress-component-library",
+        "exportName": "Button",
+        "qualifiedName": "Button"
+      },
+      "description": "Action button.",
+      "props": [
+        { "name": "children", "type": "ComponentChildren", "required": false },
+        { "name": "disabled", "type": "boolean", "required": false },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"outline\" | \"ghost\"",
+          "required": false,
+          "defaultValue": "default"
+        }
+      ],
+      "examples": [{ "id": "example-1", "code": "<Button variant=\"outline\">Save</Button>" }],
+      "compounds": [],
+      "incomplete": [],
+      "variants": ["default", "ghost", "outline"],
+      "slots": ["children"]
+    },
+    {
+      "id": "preactpress-component-library#Input",
+      "identity": {
+        "packageName": "preactpress-component-library",
+        "exportName": "Input",
+        "qualifiedName": "Input"
+      },
+      "description": "Text field.",
+      "props": [
+        { "name": "disabled", "type": "boolean", "required": false },
+        { "name": "label", "type": "string", "required": false },
+        { "name": "placeholder", "type": "string", "required": false }
+      ],
+      "examples": [],
+      "compounds": [],
+      "incomplete": [],
+      "variants": [],
+      "slots": []
+    },
+    {
+      "id": "preactpress-component-library#Badge",
+      "identity": {
+        "packageName": "preactpress-component-library",
+        "exportName": "Badge",
+        "qualifiedName": "Badge"
+      },
+      "description": "Status badge.",
+      "props": [
+        { "name": "children", "type": "ComponentChildren", "required": false },
+        {
+          "name": "tone",
+          "type": "\"neutral\" | \"info\"",
+          "required": false,
+          "defaultValue": "neutral"
+        }
+      ],
+      "examples": [],
+      "compounds": [],
+      "incomplete": [],
+      "variants": ["neutral", "info"],
+      "slots": ["children"]
+    },
+    {
+      "id": "preactpress-component-library#Card",
+      "identity": {
+        "packageName": "preactpress-component-library",
+        "exportName": "Card",
+        "qualifiedName": "Card"
+      },
+      "description": "Titled surface.",
+      "props": [
+        { "name": "children", "type": "ComponentChildren", "required": false },
+        { "name": "title", "type": "string", "required": false }
+      ],
+      "examples": [],
+      "compounds": [],
+      "incomplete": ["a11y"],
+      "variants": [],
+      "slots": ["children"]
+    },
+    {
+      "id": "preactpress-component-library#Dialog",
+      "identity": {
+        "packageName": "preactpress-component-library",
+        "exportName": "Dialog",
+        "qualifiedName": "Dialog"
+      },
+      "description": "Dialog root.",
+      "props": [
+        { "name": "children", "type": "ComponentChildren", "required": false },
+        { "name": "open", "type": "boolean", "required": false }
+      ],
+      "examples": [],
+      "compounds": ["preactpress-component-library#Dialog.DialogContent"],
+      "incomplete": [],
+      "variants": [],
+      "slots": ["children"]
+    },
+    {
+      "id": "preactpress-component-library#Dialog.DialogContent",
+      "identity": {
+        "packageName": "preactpress-component-library",
+        "exportName": "DialogContent",
+        "qualifiedName": "Dialog.DialogContent"
+      },
+      "description": "Dialog panel.",
+      "props": [
+        { "name": "children", "type": "ComponentChildren", "required": false },
+        { "name": "presentation", "type": "\"default\" | \"sheet\"", "required": false }
+      ],
+      "examples": [],
+      "compounds": [],
+      "incomplete": [],
+      "variants": [],
+      "slots": ["children"]
+    },
+    {
+      "id": "preactpress-component-library#DialogTrigger",
+      "identity": {
+        "packageName": "preactpress-component-library",
+        "exportName": "DialogTrigger",
+        "qualifiedName": "DialogTrigger"
+      },
+      "description": "Dialog opener.",
+      "props": [{ "name": "children", "type": "ComponentChildren", "required": false }],
+      "examples": [],
+      "compounds": [],
+      "incomplete": ["a11y"],
+      "variants": [],
+      "slots": ["children"]
+    }
+  ]
+}

@@ -131,3 +131,19 @@ export { buildComponentManifest } from "./extract/generate.js";
 export { extractComponentEntry } from "./extract/typescript.js";
 export { renderComponentReferenceHtml, lookupComponent } from "./render/html.js";
 export type { ComponentManifest, ComponentEntry, ComponentProp } from "./types/index.js";
+export {
+  COMPONENT_EXCHANGE_VERSION,
+  applyPropOverrides,
+  exchangeFromApiManifest,
+  exchangeFromComponentEntry,
+  exchangeFromComponentManifest,
+  mergeExchangeDocuments,
+  relativizeSource,
+  serializeExchange,
+} from "./exchange.js";
+export type {
+  ComponentExchangeDocument,
+  ComponentExchangeEntry,
+  ComponentIdentity,
+  ExchangeProp,
+} from "./exchange.js";

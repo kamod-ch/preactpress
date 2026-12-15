@@ -1,0 +1,20 @@
+{
+  "name": "preactpress-component-library",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "preactpress dev",
+    "check": "preactpress check",
+    "build": "preactpress build",
+    "preview": "preactpress preview"
+  },
+  "dependencies": {
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@kamod-ch/preactpress": "file:../..",
+    "@preactpress/plugin-component-explorer": "file:../../packages/plugin-component-explorer",
+    "@preactpress/plugin-design-manifest": "file:../../packages/plugin-design-manifest",
+    "typescript": "^6.0.3"
+  }
+}

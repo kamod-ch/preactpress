@@ -275,6 +275,12 @@ importers:
       '@kamod-ch/preactpress':
         specifier: workspace:*
         version: link:../..
+      '@preactpress/plugin-component-explorer':
+        specifier: workspace:*
+        version: link:../../packages/plugin-component-explorer
+      '@preactpress/plugin-design-manifest':
+        specifier: workspace:*
+        version: link:../../packages/plugin-design-manifest
       '@preactpress/plugin-mermaid':
         specifier: workspace:*
         version: link:../../packages/plugin-mermaid
@@ -304,6 +310,28 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
 
+  packages/plugin-component-explorer:
+    dependencies:
+      '@preactpress/plugin-component-reference':
+        specifier: file:../plugin-component-reference
+        version: file:packages/plugin-component-reference(@kamod-ch/preactpress@+)(preact@11.3.0)
+      '@preactpress/plugin-design-manifest':
+        specifier: file:../plugin-design-manifest
+        version: file:packages/plugin-design-manifest(@kamod-ch/preactpress@+)(preact@11.3.0)
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      preact:
+        specifier: ^11.2.0
+        version: 11.3.0(preact-render-to-string@6.8.4)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
   packages/plugin-component-reference:
     dependencies:
       typescript:
@@ -322,6 +350,22 @@ importers:
       preact:
         specifier: ^11.2.0
         version: 11.3.0(preact-render-to-string@6.8.4)
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
+  packages/plugin-design-manifest:
+    dependencies:
+      '@preactpress/plugin-component-reference':
+        specifier: file:../plugin-component-reference
+        version: file:packages/plugin-component-reference(@kamod-ch/preactpress@+)(preact@11.3.0)
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
@@ -1102,6 +1146,19 @@ packages:
     peerDependencies:
       '@babel/core': 7.x
       vite: 2.x || 3.x || 4.x || 5.x || 6.x || 7.x || 8.x
+
+  '@preactpress/plugin-component-reference@file:packages/plugin-component-reference':
+    resolution: {directory: packages/plugin-component-reference, type: directory}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@kamod-ch/preactpress': '>=3.3.3'
+      preact: '>=10.0.0'
+
+  '@preactpress/plugin-design-manifest@file:packages/plugin-design-manifest':
+    resolution: {directory: packages/plugin-design-manifest, type: directory}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@kamod-ch/preactpress': '>=3.3.3'
 
   '@prefresh/babel-plugin@0.5.4':
     resolution: {integrity: sha512-GSwqHGVem7AjnOKAkmLNbAExqZZFddf9S3ySOwowGEsJR8vwNKJ7Z/262fov5wra8LkDVSmFw3CjMGRdLoCmRA==}
@@ -3695,6 +3752,19 @@ snapshots:
       - preact
       - rollup
       - supports-color
+
+  '@preactpress/plugin-component-reference@file:packages/plugin-component-reference(@kamod-ch/preactpress@+)(preact@11.3.0)':
+    dependencies:
+      '@kamod-ch/preactpress': link:.
+      preact: 11.3.0(preact-render-to-string@6.8.4)
+      typescript: 6.0.3
+
+  '@preactpress/plugin-design-manifest@file:packages/plugin-design-manifest(@kamod-ch/preactpress@+)(preact@11.3.0)':
+    dependencies:
+      '@kamod-ch/preactpress': link:.
+      '@preactpress/plugin-component-reference': file:packages/plugin-component-reference(@kamod-ch/preactpress@+)(preact@11.3.0)
+    transitivePeerDependencies:
+      - preact
 
   '@prefresh/babel-plugin@0.5.4(@babel/core@7.29.19(supports-color@7.2.0))':
     dependencies:

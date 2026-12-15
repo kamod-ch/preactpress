@@ -31,3 +31,5 @@ const mdxComponents = {
 ```
 
 See the [package README](https://github.com/kamod-ch/preactpress/tree/main/packages/plugin-component-reference).
+
+The exchange document at `@preactpress/plugin-component-reference/exchange` is the shared metadata for design tokens and the component explorer. Adapters keep the existing manifest working. A documented type override stays visible as a type conflict, and absolute machine paths are removed from the JSON.

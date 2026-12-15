@@ -1,0 +1,68 @@
+.pp-explorer {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pp-explorer-stage {
+  max-width: 100%;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--pp-explorer-fg, currentColor);
+  background: var(--pp-explorer-bg, transparent);
+  color: var(--pp-explorer-fg, inherit);
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+
+.pp-explorer-stage[data-state="disabled"] [data-pp-explorer-preview] {
+  opacity: 0.45;
+}
+
+.pp-explorer-stage[data-state="focus"] [data-pp-explorer-preview] {
+  outline: 2px solid var(--pp-explorer-fg, currentColor);
+  outline-offset: 2px;
+}
+
+.pp-explorer-preview[data-variant="outline"] {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+
+.pp-explorer-preview[data-variant="ghost"] {
+  background: transparent;
+}
+
+.pp-explorer :focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+.pp-explorer-controls,
+.pp-explorer-mount {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.pp-explorer-tsx,
+.pp-explorer-source,
+.pp-explorer-playground-note {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.pp-explorer [data-pp-explorer-playground] {
+  width: 100%;
+  min-height: 6rem;
+  font-family: ui-monospace, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-explorer-stage {
+    transition: none;
+  }
+}

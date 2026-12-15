@@ -14,6 +14,7 @@ const templates = [
   "api-docs",
   "saas-docs",
   "knowledge-base",
+  "component-library",
 ];
 const check = process.argv.includes("--check");
 
