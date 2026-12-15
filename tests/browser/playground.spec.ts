@@ -5,7 +5,9 @@ test.describe("playground plugin", () => {
     await page.goto("/examples/playground");
     await page.waitForFunction(() => document.documentElement.classList.contains("pp-ready"));
     await expect(page.locator(".pp-playground").first()).toBeVisible();
-    await page.waitForTimeout(500);
+    await expect(
+      page.frameLocator(".pp-playground-preview-frame").first().locator("button"),
+    ).toContainText("Count:", { timeout: 20_000 });
   });
 
   test("renders interactive playground with live preview", async ({ page }) => {

@@ -358,8 +358,6 @@ async function copyClientAssets(fromDir: string, toDir: string, site: SiteConfig
     await fs.cp(src, dest, { recursive: true });
     await claimCopiedTree(site, toDir, dest, "client");
   }
-  if (!stat.isFile()) return;
-  await claimManagedFile(site, outDir, path.relative(outDir, abs), owner);
 }
 
 async function claimCopiedTree(
