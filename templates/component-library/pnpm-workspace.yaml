@@ -1,0 +1,7 @@
+packages:
+  - "."
+  - "../.."
+  - "../../packages/plugin-component-explorer"
+  - "../../packages/plugin-component-reference"
+  - "../../packages/plugin-design-manifest"
+  - "../../packages/plugin-typedoc"
