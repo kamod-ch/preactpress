@@ -27,6 +27,10 @@
       "types": "./dist/mdx.d.ts",
       "default": "./dist/mdx.js"
     },
+    "./exchange": {
+      "types": "./dist/exchange.d.ts",
+      "default": "./dist/exchange.js"
+    },
     "./style.css": "./src/style.css"
   },
   "publishConfig": {

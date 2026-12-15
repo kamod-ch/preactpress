@@ -100,6 +100,8 @@ Treat hook inputs as read-only unless the hook returns a replacement value.
 | `@preactpress/plugin-mermaid`             | Renders Mermaid diagram fences (official reference plugin)                                                       |
 | `@preactpress/plugin-typedoc`             | Generates TypeScript API reference pages from TypeDoc                                                            |
 | `@preactpress/plugin-component-reference` | Documents Preact component props with static extraction                                                          |
+| `@preactpress/plugin-design-manifest`     | Maps design tokens onto the component exchange document                                                          |
+| `@preactpress/plugin-component-explorer`  | Renders an allowlisted component explorer and generated component routes                                         |
 | `aiExportsPlugin()`                       | Writes `llms.txt`, `llms-full.txt`, page markdown, and `api/context.json` when `ai` is enabled (auto-registered) |
 | `llmsTxtPlugin()`                         | Alias for `aiExportsPlugin()`                                                                                    |
 | `examplePlugin()`                         | Minimal reference plugin for authors and tests                                                                   |

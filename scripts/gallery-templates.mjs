@@ -10,6 +10,7 @@ export const GALLERY_TEMPLATES = [
   { id: "api-docs", name: "API reference" },
   { id: "saas-docs", name: "SaaS docs" },
   { id: "knowledge-base", name: "Knowledge base" },
+  { id: "component-library", name: "Component library" },
   { id: "hono", name: "Product + Docs" },
   { id: "magazine", name: "Magazine" },
   { id: "default", name: "Minimal" },

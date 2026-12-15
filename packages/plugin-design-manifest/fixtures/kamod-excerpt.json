@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "themes": [
+    { "id": "kamod", "mode": "light" },
+    { "id": "kamod", "mode": "dark" }
+  ],
+  "cssNames": {
+    "color.background": "--background",
+    "color.foreground": "--foreground",
+    "button.background": "--button-background",
+    "button.foreground": "--button-foreground"
+  },
+  "tokens": [
+    {
+      "id": "color.background",
+      "path": "color.background",
+      "type": "color",
+      "value": "#ffffff",
+      "source": "semantic/kamod",
+      "mode": "light"
+    },
+    {
+      "id": "color.background",
+      "path": "color.background",
+      "type": "color",
+      "value": "#111111",
+      "source": "semantic/kamod",
+      "mode": "dark"
+    },
+    {
+      "id": "color.foreground",
+      "path": "color.foreground",
+      "type": "color",
+      "value": "#111111",
+      "source": "semantic/kamod",
+      "mode": "light"
+    },
+    {
+      "id": "color.foreground",
+      "path": "color.foreground",
+      "type": "color",
+      "value": "#f5f5f5",
+      "source": "semantic/kamod",
+      "mode": "dark"
+    },
+    {
+      "id": "button.background",
+      "path": "button.background",
+      "type": "color",
+      "value": "{color.background}",
+      "source": "components/kamod.json",
+      "mode": "light"
+    },
+    {
+      "id": "button.background",
+      "path": "button.background",
+      "type": "color",
+      "value": "{color.background}",
+      "source": "components/kamod.json",
+      "mode": "dark"
+    },
+    {
+      "id": "button.foreground",
+      "path": "button.foreground",
+      "type": "color",
+      "value": "{color.foreground}",
+      "source": "components/kamod.json",
+      "extensions": { "com.kamod.color-alpha": 1, "not a key": true }
+    },
+    {
+      "id": "cycle.a",
+      "path": "cycle.a",
+      "type": "color",
+      "value": "{cycle.b}",
+      "source": "synthetic-cycle"
+    },
+    {
+      "id": "cycle.b",
+      "path": "cycle.b",
+      "type": "color",
+      "value": "{cycle.a}",
+      "source": "synthetic-cycle"
+    }
+  ],
+  "components": [
+    {
+      "id": "Button",
+      "variants": ["default", "outline"],
+      "slots": ["children"],
+      "states": ["normal", "focus", "disabled"],
+      "tokens": ["button.background", "button.foreground", "button.missing"],
+      "a11y": {
+        "keyboard": "Activates on Enter and Space when rendered as a button.",
+        "focus": "Uses the browser focus ring.",
+        "slots": "children"
+      }
+    },
+    {
+      "id": "Input",
+      "variants": [],
+      "slots": [],
+      "states": ["normal", "focus", "disabled"],
+      "tokens": ["field.missing"]
+    }
+  ]
+}

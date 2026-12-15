@@ -71,6 +71,10 @@ Reuses `@preactpress/plugin-typedoc` manifest data when `useTypedocManifest: tru
 - Search tags injected via `transformPageData`
 - Kamod-UI-style fixture in `fixtures/ui-kit`
 
+## Exchange document
+
+`@preactpress/plugin-component-reference/exchange` adapts a `ComponentManifest` or a TypeDoc `ApiManifest` into version 1 JSON. Identity is `packageName`, `exportName`, and `qualifiedName`. Serialization drops absolute paths and timestamps. A documented prop override replaces the extracted type and keeps both values in `typeConflict`. Unresolved type parameters such as `T` are listed on `incomplete`. Compound components are ids, not nested copies. The existing `<ComponentReference>` plugin still reads `ComponentManifest`.
+
 ## License
 
 MIT

@@ -41,7 +41,7 @@ const STARTER_GROUPS: StarterGroup[] = [
     label: "Documentation",
     templates: ["docs", "guide", "product-docs", "saas-docs", "knowledge-base"],
   },
-  { label: "Components", templates: ["components" as InitTemplateName] },
+  { label: "Components", templates: ["component-library"] },
   { label: "API", templates: ["api-docs"] },
   { label: "Blog", templates: ["blog"] },
 ];

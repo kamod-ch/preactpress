@@ -21,6 +21,7 @@ export const INIT_TEMPLATES = [
   "api-docs",
   "saas-docs",
   "knowledge-base",
+  "component-library",
   "versions",
   "monorepo",
 ] as const;
@@ -62,6 +63,7 @@ const TEMPLATE_DIRS: Record<InitTemplateName, string> = {
   "api-docs": path.join("templates", "api-docs"),
   "saas-docs": path.join("templates", "saas-docs"),
   "knowledge-base": path.join("templates", "knowledge-base"),
+  "component-library": path.join("templates", "component-library"),
   versions: path.join("templates", "versions"),
   monorepo: path.join("templates", "monorepo"),
 };

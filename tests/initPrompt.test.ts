@@ -49,7 +49,8 @@ describe("guided init", () => {
 
   it("selects a starter and package manager from injected lines", async () => {
     const choices = starterChoices();
-    expect(choices.some((choice) => choice.group === "Components")).toBe(false);
+    expect(choices.some((choice) => choice.group === "Components")).toBe(true);
+    expect(choices.some((choice) => choice.template === "component-library")).toBe(true);
     expect(choices.map((choice) => choice.template)).toEqual(
       expect.arrayContaining(["versions", "monorepo", "guide"]),
     );

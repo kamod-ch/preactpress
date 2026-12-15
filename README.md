@@ -141,20 +141,21 @@ See the full [comparison guide](https://kamod-ch.github.io/preactpress/guide/com
 
 ## Templates
 
-| Template         | Use case                               | Scaffold                                                                 |
-| ---------------- | -------------------------------------- | ------------------------------------------------------------------------ |
-| `default`        | Minimal quick start                    | `pnpm dlx @kamod-ch/preactpress init my-site`                            |
-| `docs`           | Official documentation site            | `pnpm dlx @kamod-ch/preactpress init my-docs --template docs`            |
-| `guide`          | Slim project guide                     | `pnpm dlx @kamod-ch/preactpress init my-guide --template guide`          |
-| `blog`           | Technical blog with RSS, tags, authors | `pnpm dlx @kamod-ch/preactpress init my-blog --template blog`            |
-| `product-docs`   | Product or library documentation       | `pnpm dlx @kamod-ch/preactpress init my-product --template product-docs` |
-| `api-docs`       | JavaScript/TypeScript API reference    | `pnpm dlx @kamod-ch/preactpress init my-api --template api-docs`         |
-| `saas-docs`      | SaaS onboarding and admin docs         | `pnpm dlx @kamod-ch/preactpress init my-saas --template saas-docs`       |
-| `knowledge-base` | Help center and support articles       | `pnpm dlx @kamod-ch/preactpress init my-help --template knowledge-base`  |
-| `versions`       | Multi-version documentation            | `pnpm dlx @kamod-ch/preactpress init my-versions --template versions`    |
-| `monorepo`       | Docs inside a pnpm workspace           | `pnpm dlx @kamod-ch/preactpress init my-monorepo --template monorepo`    |
-| `magazine`       | Custom editorial theme (demo)          | `pnpm dlx @kamod-ch/preactpress init my-mag --template magazine`         |
-| `hono`           | Product landing + docs (demo)          | `pnpm dlx @kamod-ch/preactpress init my-site --template hono`            |
+| Template            | Use case                               | Scaffold                                                                 |
+| ------------------- | -------------------------------------- | ------------------------------------------------------------------------ |
+| `default`           | Minimal quick start                    | `pnpm dlx @kamod-ch/preactpress init my-site`                            |
+| `docs`              | Official documentation site            | `pnpm dlx @kamod-ch/preactpress init my-docs --template docs`            |
+| `guide`             | Slim project guide                     | `pnpm dlx @kamod-ch/preactpress init my-guide --template guide`          |
+| `blog`              | Technical blog with RSS, tags, authors | `pnpm dlx @kamod-ch/preactpress init my-blog --template blog`            |
+| `product-docs`      | Product or library documentation       | `pnpm dlx @kamod-ch/preactpress init my-product --template product-docs` |
+| `api-docs`          | JavaScript/TypeScript API reference    | `pnpm dlx @kamod-ch/preactpress init my-api --template api-docs`         |
+| `saas-docs`         | SaaS onboarding and admin docs         | `pnpm dlx @kamod-ch/preactpress init my-saas --template saas-docs`       |
+| `knowledge-base`    | Help center and support articles       | `pnpm dlx @kamod-ch/preactpress init my-help --template knowledge-base`  |
+| `component-library` | Preact UI kit with explorer and tokens | `pnpm dlx @kamod-ch/preactpress init my-ui --template component-library` |
+| `versions`          | Multi-version documentation            | `pnpm dlx @kamod-ch/preactpress init my-versions --template versions`    |
+| `monorepo`          | Docs inside a pnpm workspace           | `pnpm dlx @kamod-ch/preactpress init my-monorepo --template monorepo`    |
+| `magazine`          | Custom editorial theme (demo)          | `pnpm dlx @kamod-ch/preactpress init my-mag --template magazine`         |
+| `hono`              | Product landing + docs (demo)          | `pnpm dlx @kamod-ch/preactpress init my-site --template hono`            |
 
 Browse the [template gallery](https://kamod-ch.github.io/preactpress/guide/templates/) for screenshots and **Open live demo** links. Published starters (except `docs`) live under `https://kamod-ch.github.io/preactpress/demos/<template>/`.
 
@@ -164,14 +165,16 @@ While contributing from this repository, use the root scripts (`pnpm run dev:doc
 
 Official plugins live under [`packages/`](./packages/) and are documented on the site:
 
-| Plugin                                    | Purpose                                             |
-| ----------------------------------------- | --------------------------------------------------- |
-| `@preactpress/plugin-mermaid`             | Mermaid diagrams in Markdown                        |
-| `@preactpress/plugin-playground`          | Live Preact sandboxes in MDX                        |
-| `@preactpress/plugin-typedoc`             | TypeScript API reference from TypeDoc               |
-| `@preactpress/plugin-component-reference` | Component prop tables in MDX                        |
-| `@preactpress/plugin-openapi`             | REST API docs from OpenAPI 3.x                      |
-| `@preactpress/plugin-changelog`           | Changelog pages from GitHub Releases or local files |
+| Plugin                                    | Purpose                                                  |
+| ----------------------------------------- | -------------------------------------------------------- |
+| `@preactpress/plugin-mermaid`             | Mermaid diagrams in Markdown                             |
+| `@preactpress/plugin-playground`          | Live Preact sandboxes in MDX                             |
+| `@preactpress/plugin-typedoc`             | TypeScript API reference from TypeDoc                    |
+| `@preactpress/plugin-component-reference` | Component prop tables in MDX                             |
+| `@preactpress/plugin-design-manifest`     | Optional design-token adapter for component metadata     |
+| `@preactpress/plugin-component-explorer`  | Static component explorer, controls, and generated pages |
+| `@preactpress/plugin-openapi`             | REST API docs from OpenAPI 3.x                           |
+| `@preactpress/plugin-changelog`           | Changelog pages from GitHub Releases or local files      |
 
 Register plugins in `.preactpress/config.ts`:
 

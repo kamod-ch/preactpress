@@ -24,6 +24,7 @@ See the [template gallery on the home page](/#templates-title) for screenshots, 
 | **API reference**  | `api-docs`                    | Custom Protocol     | REST + TypeScript SDK hybrid    | Protocol theme, OpenAPI plugin, ApiSignature MDX |
 | **SaaS docs**      | `saas-docs`                   | Custom product      | SaaS onboarding and admin docs  | Workspace landing, role hints, integrations      |
 | **Knowledge base** | `knowledge-base`              | Default + help home | Help centers and support        | Search-first home, categories, contact CTA       |
+| Component library  | `component-library`           | Default             | A small Preact UI kit           | Explorer, tokens, prop search, generated routes  |
 | Product + Docs     | `hono`                        | Custom              | Marketing site + docs area      | Landing layout, i18n demo                        |
 | Magazine           | `magazine`                    | Custom editorial    | Editorial / magazine layouts    | Teaser grid, German demo content                 |
 | Minimal            | `default` (omit `--template`) | Default             | Quick trials                    | Smallest file tree                               |
@@ -51,6 +52,9 @@ pnpm dlx @kamod-ch/preactpress init my-saas --template saas-docs
 
 # Help center / knowledge base
 pnpm dlx @kamod-ch/preactpress init my-help --template knowledge-base
+
+# Component library with explorer and tokens
+pnpm dlx @kamod-ch/preactpress init my-ui --template component-library
 
 # Product landing + docs
 pnpm dlx @kamod-ch/preactpress init my-site --template hono

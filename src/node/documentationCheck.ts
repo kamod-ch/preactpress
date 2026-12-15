@@ -3,6 +3,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { resolveConfig } from "./config.js";
 import { fileHrefToRoute, scanAllContentFiles, type ContentFile } from "./content.js";
+import { applyPluginsExtendRoutes } from "./pluginRuntime.js";
 import { resolveDynamicRoutes } from "./dynamicRoutes.js";
 import { extractHeadingsFromContent } from "./markdownHeadings.js";
 import { readMarkdownMetadata } from "./markdown.js";
@@ -88,6 +89,21 @@ export async function check(root?: string, options: CheckOptions = {}): Promise<
   try {
     if (Object.keys(site.rewrites).length > 0) {
       applyRouteRewrites(routeToFile, site.rewrites);
+    }
+  } catch (err) {
+    pushError(errors, "config", err instanceof Error ? err.message : String(err));
+  }
+
+  try {
+    const extended = await applyPluginsExtendRoutes(site, [...routeToFile.values()], {
+      command: "serve",
+      mode: "development",
+    });
+    for (const entry of extended) {
+      if (routeToFile.has(entry.route)) continue;
+      if (entry.kind !== "markdown" && entry.kind !== "mdx") continue;
+      routeToFile.set(entry.route, entry);
+      publishedFiles.push(entry);
     }
   } catch (err) {
     pushError(errors, "config", err instanceof Error ? err.message : String(err));

@@ -35,7 +35,7 @@ import {
 import { workspaceFromRoute } from "../shared/workspace.js";
 import { serializablePageForClient } from "../shared/aiMarkdown.js";
 import { applyTransformHtml, invokeBuildEnd } from "./hooks.js";
-import { invokePluginsBuildStart } from "./pluginRuntime.js";
+import { applyPluginsExtendRoutes, invokePluginsBuildStart } from "./pluginRuntime.js";
 import { writeRedirectOutputs } from "./redirectOutputs.js";
 import { redirectFromRoutes } from "./redirects.js";
 import {
@@ -230,6 +230,15 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
   const routes = await listMarkdownRoutes(site);
   site.routes = routes;
   const routeToFile = new Map((await scanAllContentFiles(site)).map((file) => [file.route, file]));
+  const extended = await applyPluginsExtendRoutes(site, [...routeToFile.values()], {
+    command: "build",
+    mode: "production",
+  });
+  for (const entry of extended) {
+    if (routeToFile.has(entry.route)) continue;
+    if (entry.kind !== "markdown" && entry.kind !== "mdx") continue;
+    routeToFile.set(entry.route, entry);
+  }
   await invokePluginsBuildStart(site, { command: "build", mode: "production" });
   const requiredRoots = site.i18n ? site.i18n.locales.map((locale) => locale.prefix || "/") : ["/"];
   if (site.versions.enabled) {
