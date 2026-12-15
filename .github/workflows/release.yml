@@ -16,7 +16,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      id-token: write
 
     steps:
       - name: Checkout repository
@@ -34,9 +33,6 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Install npm for trusted publishing
-        run: npm install -g npm@11
-
       - name: Install dependencies and build
         run: |
           pnpm install --frozen-lockfile
@@ -45,17 +41,25 @@ jobs:
       - name: Packed consumer install
         run: pnpm run check:packed-consumer
 
-      - name: Create release PR or publish to npm
+      - name: Check for pending changesets
+        id: pending_changesets
+        shell: bash
+        run: |
+          if find .changeset -maxdepth 1 -type f -name '*.md' ! -name README.md -print -quit | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create release PR
+        if: steps.pending_changesets.outputs.found == 'true'
         id: changesets
         uses: changesets/action@v2
         with:
           github-token: ${{ secrets.BOT_TOKEN }}
           version-script: pnpm run version-packages
-          publish-script: pnpm changeset publish
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
-        env:
-          NPM_CONFIG_PROVENANCE: true
 
       - name: Enable auto-merge for version PR
         if: steps.changesets.outputs.pr-number != ''

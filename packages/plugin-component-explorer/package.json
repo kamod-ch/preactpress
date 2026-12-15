@@ -34,8 +34,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@preactpress/plugin-component-reference": "file:../plugin-component-reference",
-    "@preactpress/plugin-design-manifest": "file:../plugin-design-manifest"
+    "@preactpress/plugin-component-reference": "workspace:^",
+    "@preactpress/plugin-design-manifest": "workspace:^"
   },
   "devDependencies": {
     "@kamod-ch/preactpress": "workspace:*",
