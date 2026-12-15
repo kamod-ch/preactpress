@@ -25,6 +25,8 @@ The root package does not expose `preactpress` via `pnpm exec` (it is not a depe
 | `pnpm run verify`                      | Full release gate: format, lint, core build, coverage, workspace plugins, template checks, browser tests, core pack |
 | `pnpm run lint` / `pnpm run fmt:check` | Oxlint and oxfmt                                                                                                    |
 
+The published core tarball stays within a 2 MB compressed budget (`pnpm run check:package-budget`). The demo video is copied only for the official site build and is excluded from the package. `pnpm run check:packed-consumer` installs the packed tarballs outside this checkout. A failure there blocks the tag publish in `.github/workflows/publish.yml` and the Changesets publish step in `.github/workflows/release.yml`.
+
 Pull requests should pass the same checks as CI (`.github/workflows/ci.yml`). Browser tests require Playwright **Chromium and WebKit** on Node 22 locally:
 
 ```bash

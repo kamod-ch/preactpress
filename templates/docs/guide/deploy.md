@@ -53,6 +53,8 @@ By default, PreactPress assumes your site is served at the domain root:
 https://example.com/
 ```
 
+`site.url` is the origin. `site.base` is the project path and is applied once, including to `sitemap.xml`, `robots.txt`, and other generated files. Those file URLs do not gain a slash after the filename. `--base` overrides `site.base` for a single build.
+
 If the site is served from a subpath, set `site.base`:
 
 ```ts

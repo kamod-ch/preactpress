@@ -2,7 +2,13 @@ import type { HeadTag, SiteConfig } from "./siteConfig.js";
 import { headTagsFromMeta } from "../shared/pageHead.js";
 import { parse as parseHtml } from "node-html-parser";
 import { PREACTPRESS_THEME_SCRIPT } from "../shared/theme.js";
-import { canonicalUrl, publicUrl } from "../shared/url.js";
+import {
+  absoluteFromPath,
+  canonicalFileUrl,
+  canonicalUrl,
+  filePublicPath,
+  publicUrl,
+} from "../shared/url.js";
 import { escapeAttr, escapeHtml } from "../shared/escapeHtml.js";
 import type { PageView } from "../client/types.js";
 import { localizedRouteForLocale, localeFromRoute, siteForRoute } from "../shared/locale.js";
@@ -17,8 +23,19 @@ export { publicUrl } from "../shared/url.js";
 export { escapeAttr, escapeHtml } from "../shared/escapeHtml.js";
 
 export function absoluteUrl(site: SiteConfig, route: string): string {
-  return canonicalUrl({ url: site.site.url, base: site.site.base, route });
+  return canonicalUrl({
+    url: site.site.url,
+    base: site.site.base,
+    route,
+    cleanUrls: site.cleanUrls !== false,
+  });
 }
+
+export function absoluteFileUrl(site: SiteConfig, file: string): string {
+  return canonicalFileUrl({ url: site.site.url, base: site.site.base, file });
+}
+
+export { filePublicPath };
 
 export function renderHeadTag(tag: HeadTag): string {
   const [name, attrs, content] = tag;
@@ -251,9 +268,7 @@ function renderProductionStylesheetLinks(mainCss: string[], base: string): strin
 function resolveHeadImage(site: SiteConfig, image: string | undefined): string | undefined {
   if (!image) return undefined;
   if (/^(?:[a-z]+:)?\/\//i.test(image)) return image;
-  return site.site.url
-    ? `${site.site.url}${publicUrl(site.site.base, image)}`
-    : publicUrl(site.site.base, image);
+  return absoluteFromPath(site.site.url, filePublicPath(site.site.base, image));
 }
 
 function buildJsonLd(opts: {

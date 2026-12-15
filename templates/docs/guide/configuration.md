@@ -71,7 +71,7 @@ site: {
 }
 ```
 
-Set `site.url` for canonical URLs, Open Graph, sitemap, robots, feeds, and locale alternates. Use `site.base` for subpath hosting.
+Set `site.url` to the site origin, for example `https://example.com`, without a project path. Use `site.base` for the path prefix, such as `/preactpress`. PreactPress applies that prefix once to page and file URLs. A legacy `site.url` that already includes the same path is still accepted. Different paths in `site.url` and `site.base` are reported as a conflict. `preactpress build --base` overrides `site.base` for that command.
 
 ## Theme options
 

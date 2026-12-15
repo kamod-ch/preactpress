@@ -5,17 +5,20 @@ description: Commands for scaffolding, development, validation, builds, and prev
 
 Run commands from the site root or pass a root path as the final argument.
 
-| Command                                      | Purpose                                            |
-| -------------------------------------------- | -------------------------------------------------- |
-| `preactpress init [dir]`                     | Scaffold the minimal starter                       |
-| `preactpress init [dir] --template docs`     | Scaffold the full documentation starter            |
-| `preactpress init [dir] --template magazine` | Scaffold a custom editorial theme                  |
-| `preactpress init [dir] --template hono`     | Scaffold a product/docs custom theme               |
-| `preactpress dev [root]`                     | Start Vite SSR and hot reload                      |
-| `preactpress check [root]`                   | Documentation quality gate (links, metadata, i18n) |
-| `preactpress build [root]`                   | Emit static production files                       |
-| `preactpress preview [root]`                 | Serve `outDir` locally                             |
-| `preactpress migrate vitepress [options]`    | Migrate a VitePress site to PreactPress output     |
+| Command                                      | Purpose                                                         |
+| -------------------------------------------- | --------------------------------------------------------------- |
+| `preactpress init [dir]`                     | Scaffold the minimal starter. Existing files abort the command. |
+| `preactpress init [dir] --dry-run`           | Print the files that would be written                           |
+| `preactpress init [dir] --force`             | Overwrite starter files that already exist                      |
+| `preactpress init [dir] --merge`             | Add missing files, scripts, and dependencies                    |
+| `preactpress init [dir] --template docs`     | Scaffold the full documentation starter                         |
+| `preactpress init [dir] --template magazine` | Scaffold a custom editorial theme                               |
+| `preactpress init [dir] --template hono`     | Scaffold a product/docs custom theme                            |
+| `preactpress dev [root]`                     | Start Vite SSR and hot reload                                   |
+| `preactpress check [root]`                   | Documentation quality gate (links, metadata, i18n)              |
+| `preactpress build [root]`                   | Emit static production files                                    |
+| `preactpress preview [root]`                 | Serve `outDir` locally                                          |
+| `preactpress migrate vitepress [options]`    | Migrate a VitePress site to PreactPress output                  |
 
 See [Starter templates](/guide/templates) for all nine gallery starters and live demo URLs.
 

@@ -1,8 +1,9 @@
 /** @jsx h */
 import { h } from "preact";
+import { siteHref } from "./siteHref.ts";
 
-const siteBase = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
-const demoVideoSrc = `${siteBase}/preactpress-in-30-seconds.mp4`;
+const demoVideo = import.meta.env.VITE_PREACTPRESS_DEMO_VIDEO as string | undefined;
+const demoVideoSrc = demoVideo ? siteHref(demoVideo) : "";
 
 const actions = [
   { text: "Get started", href: "/guide/getting-started", theme: "brand" },
@@ -31,7 +32,7 @@ export default function MarketingHero() {
           {actions.map((action) => (
             <a
               class={`pp-mkt-button pp-mkt-button-${action.theme}`}
-              href={action.href}
+              href={siteHref(action.href)}
               key={action.text}
               rel={action.external ? "noopener noreferrer" : undefined}
               target={action.external ? "_blank" : undefined}
@@ -41,21 +42,23 @@ export default function MarketingHero() {
           ))}
         </div>
       </div>
-      <figure class="pp-mkt-hero-panel pp-mkt-hero-video-wrap">
-        <video
-          class="pp-mkt-hero-video"
-          src={demoVideoSrc}
-          controls
-          playsInline
-          preload="metadata"
-          width={960}
-          height={540}
-        >
-          Your browser does not support embedded video.{" "}
-          <a href={demoVideoSrc}>Download PreactPress in 30 seconds (MP4)</a>
-        </video>
-        <figcaption class="pp-mkt-hero-video-caption">PreactPress in 30 seconds</figcaption>
-      </figure>
+      {demoVideoSrc ? (
+        <figure class="pp-mkt-hero-panel pp-mkt-hero-video-wrap">
+          <video
+            class="pp-mkt-hero-video"
+            src={demoVideoSrc}
+            controls
+            playsInline
+            preload="metadata"
+            width={960}
+            height={540}
+          >
+            Your browser does not support embedded video.{" "}
+            <a href={demoVideoSrc}>Download PreactPress in 30 seconds (MP4)</a>
+          </video>
+          <figcaption class="pp-mkt-hero-video-caption">PreactPress in 30 seconds</figcaption>
+        </figure>
+      ) : null}
     </section>
   );
 }

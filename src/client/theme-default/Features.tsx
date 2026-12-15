@@ -1,22 +1,10 @@
 import type { FunctionalComponent } from "preact";
 import type { Feature, FeatureIcon } from "../../shared/pageChrome.js";
+import { withBase } from "../theme-utils.js";
 
 interface FeaturesProps {
   features: Feature[];
   base: string;
-}
-
-function withBase(base: string, link: string): string {
-  if (
-    /^(?:[a-z]+:)?\/\//i.test(link) ||
-    /^(?:data|mailto|tel):/i.test(link) ||
-    link.startsWith("#")
-  ) {
-    return link;
-  }
-  const b = base === "/" ? "" : base.replace(/\/$/, "");
-  const l = link.startsWith("/") ? link : `/${link}`;
-  return `${b}${l}`;
 }
 
 function renderIcon(icon: FeatureIcon | undefined, base: string) {

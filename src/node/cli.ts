@@ -34,6 +34,7 @@ function printUsage(): void {
       "  workspaces  Run check or build across monorepo documentation sites",
       "  version   Snapshot current docs into versions/<value>",
       "  init      Scaffold .preactpress + starter files in [root] or cwd",
+      "            Existing files abort the command unless --force or --merge is set",
       "  migrate   Migrate from another docs framework (vitepress, …)",
       "            Use --template for starters: docs, blog, product-docs, api-docs,",
       "            saas-docs, knowledge-base, magazine, hono, or versions",
@@ -54,7 +55,9 @@ function printUsage(): void {
       "  --external         Verify external http(s) links during check",
       "  --output <path>    Write check JSON report to a file",
       "  --label <text>     Label for preactpress version snapshots",
-      "  --dry-run          Preview preactpress version snapshot without writing files",
+      "  --dry-run          Preview init or a version snapshot without writing files",
+      "  --force            Overwrite starter files that already exist",
+      "  --merge            Add missing starter files, scripts, and dependencies",
       "  -h, --help   Show this help",
       "",
     ].join("\n"),
@@ -140,10 +143,27 @@ async function main(): Promise<void> {
 
   if (cmd === "init") {
     const dir = root ? path.resolve(root) : process.cwd();
+    const force = Boolean(argv.force);
+    const merge = Boolean(argv.merge);
+    if (force && merge) {
+      logError("preactpress init: use only one of --force or --merge");
+      process.exitCode = 1;
+      return;
+    }
     const { init } = await import("./init.js");
     const result = await init(dir, {
       template: argv.template ? String(argv.template) : undefined,
+      dryRun: Boolean(argv["dry-run"] ?? argv.dryRun),
+      force,
+      merge,
     });
+    if (result.dryRun) {
+      console.log(
+        c.yellow(`Dry run: would write ${result.planned.length} paths in ${result.root}`),
+      );
+      for (const rel of result.planned) console.log(`  ${rel}`);
+      return;
+    }
     const templateLabel =
       result.template === "default" ? "default template" : `${result.template} template`;
     console.log(

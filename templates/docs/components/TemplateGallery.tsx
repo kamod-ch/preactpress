@@ -1,6 +1,7 @@
 /** @jsx h */
 import { h } from "preact";
 import CopyableCommand from "./CopyableCommand.tsx";
+import { siteHref } from "./siteHref.ts";
 
 type TemplateCard = {
   id: string;
@@ -105,15 +106,9 @@ const templates: TemplateCard[] = [
   },
 ];
 
-function assetUrl(path: string): string {
-  const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
-  const normalized = path.startsWith("/") ? path : `/${path}`;
-  return `${base}${normalized}`;
-}
-
 function liveDemoHref(templateId: string): string {
-  if (templateId === "docs") return assetUrl("/");
-  return assetUrl(`/demos/${templateId}/`);
+  if (templateId === "docs") return siteHref("/");
+  return siteHref(`/demos/${templateId}/`);
 }
 
 export default function TemplateGallery() {
@@ -123,7 +118,7 @@ export default function TemplateGallery() {
         <p class="pp-mkt-eyebrow">Template gallery</p>
         <h2 id="templates-title">Start with the shape of site you need</h2>
         <p>
-          <a class="pp-mkt-section-link" href="/guide/templates">
+          <a class="pp-mkt-section-link" href={siteHref("/guide/templates")}>
             Compare all templates →
           </a>
         </p>
@@ -139,7 +134,7 @@ export default function TemplateGallery() {
             >
               <img
                 class="pp-mkt-template-preview"
-                src={assetUrl(template.previewSrc)}
+                src={siteHref(template.previewSrc)}
                 alt={`${template.name} starter preview`}
                 loading="lazy"
                 width={640}

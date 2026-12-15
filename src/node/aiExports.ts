@@ -7,7 +7,14 @@ import { flattenNavLeafItems, flattenSidebarItems, type SidebarConfig } from "..
 import { localeFromRoute } from "../shared/locale.js";
 import { versionFromRoute } from "../shared/version.js";
 import { isDraftPage } from "../shared/pageMeta.js";
-import { absoluteUrl } from "./html.js";
+import { isSchemeOrProtocolRelative } from "../shared/url.js";
+import { absoluteFileUrl, absoluteUrl } from "./html.js";
+import { claimManagedOutput } from "./outputManifest.js";
+import {
+  type DocumentationBlock,
+  renderDocumentation,
+  splitDocumentationBlocks,
+} from "./aiBundles.js";
 import type { BuildResult } from "./pluginTypes.js";
 import type {
   NavItem,
@@ -134,6 +141,31 @@ function apiReferenceRoutes(entries: AiPageEntry[]): string[] {
     .map((entry) => entry.route);
 }
 
+export interface PlannedAiPage {
+  route: string;
+  page: PageView;
+  pageUrl: string;
+  markdownPath?: string;
+  markdownUrl?: string;
+}
+
+function keepsLiteralLink(link: string): boolean {
+  return link.startsWith("#") || link.startsWith("?") || isSchemeOrProtocolRelative(link);
+}
+
+export function planAiPages(config: ResolvedConfig, entries: AiPageEntry[]): PlannedAiPage[] {
+  const pageMarkdown = config.ai !== false && config.ai.pageMarkdown;
+  return entries.map(({ route, page }) => {
+    const pageUrl = config.site.url ? absoluteUrl(config, route) : route;
+    const producesMarkdown =
+      pageMarkdown && page.kind === "markdown" && Boolean(page.markdown?.trim());
+    const markdownPath = producesMarkdown ? `/${markdownOutPath(route)}` : undefined;
+    const markdownUrl =
+      markdownPath && config.site.url ? absoluteFileUrl(config, markdownPath) : markdownPath;
+    return { route, page, pageUrl, markdownPath, markdownUrl };
+  });
+}
+
 function formatPageMarkdownBlock(config: ResolvedConfig, route: string, page: PageView): string {
   const url = config.site.url ? absoluteUrl(config, route) : route;
   const title = page.title ?? route;
@@ -198,7 +230,12 @@ export function generateLlmsTxt(
   if (entryPoints.length > 0) {
     lines.push("## Entry points", "");
     for (const item of entryPoints) {
-      const url = site.url ? absoluteUrl(config, item.link) : item.link;
+      if (!keepsLiteralLink(item.link) && !entryByRoute.has(item.link)) continue;
+      const url = keepsLiteralLink(item.link)
+        ? item.link
+        : site.url
+          ? absoluteUrl(config, item.link)
+          : item.link;
       lines.push(`- [${item.text}](${url})`);
     }
     lines.push("");
@@ -218,17 +255,17 @@ export function generateLlmsTxt(
   if (bundleNames.length > 0) {
     lines.push("## Full documentation bundles", "");
     for (const name of bundleNames) {
-      const url = site.url ? absoluteUrl(config, `/${name}`) : `/${name}`;
+      const url = site.url ? absoluteFileUrl(config, `/${name}`) : `/${name}`;
       lines.push(`- [${name}](${url})`);
     }
     lines.push("");
   } else if (config.ai !== false && config.ai.llmsFullTxt) {
-    const url = site.url ? absoluteUrl(config, "/llms-full.txt") : "/llms-full.txt";
+    const url = site.url ? absoluteFileUrl(config, "/llms-full.txt") : "/llms-full.txt";
     lines.push("## Full documentation", "", `- [llms-full.txt](${url})`, "");
   }
 
   if (config.ai !== false && config.ai.contextIndex) {
-    const url = site.url ? absoluteUrl(config, "/api/context.json") : "/api/context.json";
+    const url = site.url ? absoluteFileUrl(config, "/api/context.json") : "/api/context.json";
     lines.push("## Machine-readable index", "", `- [context.json](${url})`, "");
   }
 
@@ -236,7 +273,10 @@ export function generateLlmsTxt(
     lines.push("## Versions", "");
     for (const version of versions.versions.filter((entry) => !entry.isAlias)) {
       const link = version.link ?? version.prefix ?? version.value;
-      const url = site.url && link.startsWith("/") ? absoluteUrl(config, link) : link;
+      const url =
+        site.url && link.startsWith("/") && !keepsLiteralLink(link)
+          ? absoluteUrl(config, link)
+          : link;
       lines.push(`- ${version.label} (${version.value}): ${url}`);
     }
     lines.push("");
@@ -246,7 +286,9 @@ export function generateLlmsTxt(
     lines.push("## Locales", "");
     for (const locale of i18n.locales) {
       const url =
-        site.url && locale.link ? absoluteUrl(config, locale.link) : (locale.link ?? locale.key);
+        site.url && locale.link && !keepsLiteralLink(locale.link)
+          ? absoluteUrl(config, locale.link)
+          : (locale.link ?? locale.key);
       lines.push(`- ${locale.label} (${locale.lang}): ${url}`);
     }
     lines.push("");
@@ -263,55 +305,31 @@ function appendLlmsPageLink(
 ): void {
   const title = page.title ?? route;
   const description = page.description ?? "";
-  const pageUrl = config.site.url ? absoluteUrl(config, route) : route;
-  lines.push(`- [${title}](${pageUrl})${description ? `: ${description}` : ""}`);
-  if (config.ai !== false && config.ai.pageMarkdown) {
-    const mdPath = `/${markdownOutPath(route)}`;
-    const mdUrl = config.site.url ? absoluteUrl(config, mdPath) : mdPath;
-    lines.push(`  - Markdown: ${mdUrl}`);
-  }
+  const planned = planAiPages(config, [{ route, page }])[0];
+  lines.push(`- [${title}](${planned.pageUrl})${description ? `: ${description}` : ""}`);
+  if (planned.markdownUrl) lines.push(`  - Markdown: ${planned.markdownUrl}`);
 }
 
-export function generateLlmsFullTxt(config: ResolvedConfig, entries: AiPageEntry[]): string {
+export function fullDocumentationBlocks(
+  config: ResolvedConfig,
+  entries: AiPageEntry[],
+): DocumentationBlock[] {
   const ordered = orderedRoutes(entries, config.themeConfig, config.i18n, config.versions);
   const entryByRoute = new Map(entries.map((entry) => [entry.route, entry]));
-  const blocks: string[] = [];
-
+  const blocks: DocumentationBlock[] = [];
   for (const route of ordered) {
     const entry = entryByRoute.get(route);
     if (!entry) continue;
-    blocks.push(formatPageMarkdownBlock(config, entry.route, entry.page));
+    blocks.push({
+      route,
+      text: formatPageMarkdownBlock(config, entry.route, entry.page),
+    });
   }
-
-  return `${blocks.join("\n\n---\n\n")}\n`;
+  return blocks;
 }
 
-export function splitFullDocumentation(
-  content: string,
-  maxBytes: number,
-): { bundles: string[]; warning?: string } {
-  const size = Buffer.byteLength(content, "utf8");
-  if (size <= maxBytes) {
-    return { bundles: [content] };
-  }
-
-  const parts = content.split("\n\n---\n\n");
-  const bundles: string[] = [];
-  let current = "";
-
-  for (const part of parts) {
-    const candidate = current ? `${current}\n\n---\n\n${part}` : part;
-    if (Buffer.byteLength(candidate, "utf8") > maxBytes && current) {
-      bundles.push(`${current.trim()}\n`);
-      current = part;
-    } else {
-      current = candidate;
-    }
-  }
-  if (current.trim()) bundles.push(`${current.trim()}\n`);
-
-  const warning = `llms-full.txt is ${size} bytes; split into ${bundles.length} bundle(s) (limit ${maxBytes} bytes).`;
-  return { bundles, warning };
+export function generateLlmsFullTxt(config: ResolvedConfig, entries: AiPageEntry[]): string {
+  return renderDocumentation(fullDocumentationBlocks(config, entries));
 }
 
 export function generateContextIndex(
@@ -339,16 +357,13 @@ export function generateContextIndex(
       }
     }
 
-    const mdPath = `/${markdownOutPath(route)}`;
+    const planned = planAiPages(config, [{ route, page }])[0];
     return {
       route,
       title: page.title,
       description: page.description,
-      url: config.site.url ? absoluteUrl(config, route) : undefined,
-      markdownUrl:
-        config.ai !== false && config.ai.pageMarkdown && config.site.url
-          ? absoluteUrl(config, mdPath)
-          : undefined,
+      url: config.site.url ? planned.pageUrl : undefined,
+      markdownUrl: config.site.url ? planned.markdownUrl : undefined,
       locale: localeFromRoute(route, config.i18n)?.key,
       version: versionFromRoute(route, config.versions, config.i18n)?.value,
       headings: page.headings?.map(({ id, text, level }) => ({ id, text, level })),
@@ -412,17 +427,21 @@ export async function writeAiExports(
   if (ai === false || !config.site.url) return;
 
   const entries = collectAiPages(result.pages, ai.exclude);
+  const planned = planAiPages(config, entries);
   const bundleNames: string[] = [];
 
   if (ai.pageMarkdown) {
-    for (const { route, page } of entries) {
-      if (page.kind !== "markdown" || !page.markdown) continue;
-      const outPath = path.join(result.outDir, markdownOutPath(route));
+    for (const page of planned) {
+      if (!page.markdownPath) continue;
+      const relative = page.markdownPath.replace(/^\//, "");
+      const body = `${formatPageMarkdownBlock(config, page.route, page.page)}\n`;
+      const outPath = path.join(result.outDir, relative);
       await fs.mkdir(path.dirname(outPath), { recursive: true });
-      await fs.writeFile(outPath, formatPageMarkdownBlock(config, route, page) + "\n", "utf8");
+      await fs.writeFile(outPath, body, "utf8");
+      claimManagedOutput(config, relative, body, "ai");
     }
     logger.info(
-      `wrote ${entries.filter((e) => e.page.kind === "markdown" && e.page.markdown).length} page markdown file(s)`,
+      `wrote ${planned.filter((page) => page.markdownPath).length} page markdown file(s)`,
       {
         timestamp: true,
       },
@@ -430,40 +449,48 @@ export async function writeAiExports(
   }
 
   if (ai.llmsFullTxt) {
-    const full = generateLlmsFullTxt(config, entries);
-    const { bundles, warning } = splitFullDocumentation(full, ai.maxBundleBytes);
+    const blocks = fullDocumentationBlocks(config, entries);
+    const { bundles, warning, errors } = splitDocumentationBlocks(blocks, ai.maxBundleBytes);
+    if (errors.length > 0) {
+      throw new Error(`preactpress: ${errors.map((entry) => entry.message).join(" ")}`);
+    }
     if (warning) logger.warn(`preactpress: ${warning}`, { timestamp: true });
 
     if (bundles.length === 1) {
-      await fs.writeFile(path.join(result.outDir, "llms-full.txt"), bundles[0], "utf8");
+      await writeManagedExport(config, result.outDir, "llms-full.txt", bundles[0]);
       logger.info("wrote llms-full.txt", { timestamp: true });
     } else {
       for (let index = 0; index < bundles.length; index += 1) {
         const name = `llms-full-${index + 1}.txt`;
         bundleNames.push(name);
-        await fs.writeFile(path.join(result.outDir, name), bundles[index], "utf8");
+        await writeManagedExport(config, result.outDir, name, bundles[index]);
       }
       logger.info(`wrote ${bundles.length} llms-full bundle(s)`, { timestamp: true });
     }
   }
 
   if (ai.llmsTxt) {
-    await fs.writeFile(
-      path.join(result.outDir, "llms.txt"),
-      generateLlmsTxt(config, entries, bundleNames),
-      "utf8",
-    );
+    const llms = generateLlmsTxt(config, entries, bundleNames);
+    await writeManagedExport(config, result.outDir, "llms.txt", llms);
     logger.info("wrote llms.txt", { timestamp: true });
   }
 
   if (ai.contextIndex) {
+    const context = `${JSON.stringify(generateContextIndex(config, entries), null, 2)}\n`;
     const contextPath = path.join(result.outDir, "api", "context.json");
     await fs.mkdir(path.dirname(contextPath), { recursive: true });
-    await fs.writeFile(
-      contextPath,
-      JSON.stringify(generateContextIndex(config, entries), null, 2) + "\n",
-      "utf8",
-    );
+    await fs.writeFile(contextPath, context, "utf8");
+    claimManagedOutput(config, "api/context.json", context, "ai");
     logger.info("wrote api/context.json", { timestamp: true });
   }
+}
+
+async function writeManagedExport(
+  config: ResolvedConfig,
+  outDir: string,
+  relativePath: string,
+  contents: string,
+): Promise<void> {
+  await fs.writeFile(path.join(outDir, relativePath), contents, "utf8");
+  claimManagedOutput(config, relativePath, contents, "ai");
 }

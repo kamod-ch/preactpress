@@ -7,7 +7,6 @@ import {
   DEFAULT_SITE,
   DEFAULT_SRC_DIR,
   EMPTY_RESOLVED_VERSIONS,
-  normalizeBase,
   resolveAiExportsConfig,
   resolveApiDocsConfig,
   resolveBuildConfig,
@@ -21,6 +20,7 @@ import { resolveWorkspacesConfig } from "./resolveWorkspaces.js";
 import { resolveFaviconHead } from "./favicon.js";
 import { resolveLocales } from "../shared/locale.js";
 import { resolvePageReadyConfig } from "../shared/pageReady.js";
+import { resolveSiteAddress } from "../shared/url.js";
 import { DEFAULT_THEME_LAYOUT } from "./packageRoot.js";
 import type { ResolvedConfig, ThemeConfig, UserConfig } from "./siteConfig.js";
 import { resolveRegisteredPlugins } from "./pluginRuntime.js";
@@ -51,10 +51,6 @@ function resolveThemeLayout(root: string, configDir: string, theme: string): str
   return normalizePath(abs);
 }
 
-function normalizeSiteUrl(url: string): string {
-  return url.replace(/\/+$/, "");
-}
-
 /** Resolve a validated user config into the internal runtime configuration shape. */
 export function resolveSiteConfig(
   user: UserConfig,
@@ -67,12 +63,16 @@ export function resolveSiteConfig(
   const outDir = normalizePath(path.resolve(ctx.root, user.outDir ?? DEFAULT_OUT_DIR));
   const cacheDir = normalizePath(path.resolve(ctx.root, user.cacheDir ?? DEFAULT_CACHE_DIR));
 
+  const address = resolveSiteAddress({
+    url: user.site?.url,
+    base: user.site?.base ?? DEFAULT_SITE.base,
+  });
   const site = {
     title: user.site?.title ?? DEFAULT_SITE.title,
     description: user.site?.description ?? DEFAULT_SITE.description,
-    base: normalizeBase(user.site?.base ?? DEFAULT_SITE.base),
+    base: address.base,
     lang: user.site?.lang ?? DEFAULT_SITE.lang,
-    url: user.site?.url ? normalizeSiteUrl(user.site.url) : undefined,
+    url: address.url,
     titleTemplate: user.site?.titleTemplate,
   };
 

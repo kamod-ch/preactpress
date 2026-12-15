@@ -1,6 +1,17 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "@kamod-ch/preactpress/config";
 import { mermaidPlugin } from "@preactpress/plugin-mermaid";
 import { playgroundPlugin } from "@preactpress/plugin-playground";
+
+const officialSite =
+  process.env.PREACTPRESS_OFFICIAL_SITE === "1" || process.env.PREACTPRESS_OFFICIAL_SITE === "true";
+const demoVideoFile = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../assets/preactpress-in-30-seconds.mp4",
+);
+const includeDemoVideo = officialSite && fs.existsSync(demoVideoFile);
 
 const matomoImageTracker =
   '<!-- Matomo Image Tracker--><img referrerpolicy="no-referrer-when-downgrade" src="https://matomo.kamod.ch/matomo.php?idsite=6&amp;rec=1" style="border:0" alt="" /><!-- End Matomo -->';
@@ -8,13 +19,21 @@ const matomoImageTracker =
 const includeMatomoImageTracker = process.env.PREACTPRESS_INCLUDE_MATOMO === "true";
 
 export default defineConfig({
+  ...(process.env.PREACTPRESS_OUT_DIR ? { outDir: process.env.PREACTPRESS_OUT_DIR } : {}),
   srcExclude: ["README.md", "partials/**", "parts/**", "dist/**"],
   ignoreDeadLinks: ["/preactpress-example.txt"],
   plugins: [mermaidPlugin(), playgroundPlugin()],
   site: {
     title: "PreactPress",
     description: "The documentation framework for Preact libraries, APIs, and AI coding agents",
-    url: "https://kamod-ch.github.io/preactpress/",
+    url: "https://kamod-ch.github.io",
+  },
+  vite: {
+    define: {
+      "import.meta.env.VITE_PREACTPRESS_DEMO_VIDEO": JSON.stringify(
+        includeDemoVideo ? "/preactpress-in-30-seconds.mp4" : "",
+      ),
+    },
   },
   ai: {
     llmsTxt: true,
@@ -33,6 +52,11 @@ export default defineConfig({
   transformHtml(html) {
     if (!includeMatomoImageTracker) return html;
     return html.replace("</body>", `  ${matomoImageTracker}\n  </body>`);
+  },
+  async buildEnd({ site }) {
+    if (!includeDemoVideo) return;
+    const { copyFile } = await import("node:fs/promises");
+    await copyFile(demoVideoFile, path.join(site.outDir, "preactpress-in-30-seconds.mp4"));
   },
   themeConfig: {
     outline: true,

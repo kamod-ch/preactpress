@@ -3,6 +3,7 @@ import path from "node:path";
 import type { PageView } from "../client/types.js";
 import { escapeHtml } from "../shared/escapeHtml.js";
 import { absoluteUrl } from "./html.js";
+import { claimManagedOutput } from "./outputManifest.js";
 import type { SiteConfig } from "./siteConfig.js";
 
 export async function writeAtomFeed(
@@ -44,4 +45,5 @@ export async function writeAtomFeed(
   ].join("\n");
 
   await fs.writeFile(path.join(site.outDir, "feed.xml"), xml, "utf8");
+  claimManagedOutput(site, "feed.xml", xml, "feed");
 }

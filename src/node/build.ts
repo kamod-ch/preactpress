@@ -5,7 +5,7 @@ import { build as viteBuild, mergeConfig } from "vite";
 import preact from "@preact/preset-vite";
 import { applySiteBaseOverride, resolveConfigForBuild } from "./config.js";
 import type { SiteConfig } from "./siteConfig.js";
-import { absoluteUrl, escapeHtml, pageHtml } from "./html.js";
+import { absoluteFileUrl, absoluteUrl, escapeHtml, pageHtml } from "./html.js";
 import { PACKAGE_ROOT } from "./packageRoot.js";
 import { preactPressMdxPlugin } from "./mdx.js";
 import { scanAllContentFiles } from "./content.js";
@@ -22,7 +22,6 @@ import {
   fileExists,
   hashContent,
   readBuildCache,
-  removeStaleRouteOutputs,
   writeBuildCache,
   type BuildCache,
 } from "./buildCache.js";
@@ -39,6 +38,12 @@ import { applyTransformHtml, applyTransformPageData, invokeBuildEnd } from "./ho
 import { invokePluginsBuildStart } from "./pluginRuntime.js";
 import { writeRedirectOutputs } from "./redirectOutputs.js";
 import { redirectFromRoutes } from "./redirects.js";
+import {
+  beginManagedOutputs,
+  claimManagedFile,
+  claimManagedOutput,
+  finalizeManagedOutputs,
+} from "./outputManifest.js";
 
 export { publicUrl } from "./html.js";
 
@@ -122,6 +127,7 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
   await fs.mkdir(site.outDir, { recursive: true });
   await fs.mkdir(clientOut, { recursive: true });
   await fs.mkdir(ssrOut, { recursive: true });
+  beginManagedOutputs(site);
   await getHighlighter();
 
   const shared = {
@@ -140,6 +146,10 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
         { find: /^preact\/devtools$/, replacement: resolvePreactEsm("preact/devtools") },
         { find: /^preact\/hooks$/, replacement: resolvePreactEsm("preact/hooks") },
         { find: /^preact$/, replacement: resolvePreactEsm("preact") },
+        {
+          find: /^preact-render-to-string$/,
+          replacement: resolvePreactEsm("preact-render-to-string"),
+        },
       ],
     },
   };
@@ -164,8 +174,14 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
       root: site.srcDir,
       base: site.site.base,
       ssr: {
-        /** Bundle the renderer and official plugins with app Preact to avoid duplicate runtimes. */
-        noExternal: ["preact-render-to-string", /^@preactpress\//],
+        /** Bundle the renderer, theme, and official plugins with one Preact runtime. */
+        noExternal: [
+          "preact",
+          "preact-render-to-string",
+          "@kamod-ch/preactpress",
+          /@kamod-ch\/preactpress/,
+          /^@preactpress\//,
+        ],
       },
       build: {
         ssr: true,
@@ -203,10 +219,13 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
     };
   };
 
-  await copyClientAssets(clientOut, site.outDir);
+  await copyClientAssets(clientOut, site.outDir, site);
   await copyFavicons(site.outDir);
+  for (const file of ["favicon.svg", "favicon.png", "favicon-32.png"]) {
+    await claimManagedFile(site, site.outDir, file, "favicon");
+  }
   await copyPublicDir(site.srcDir, site.outDir);
-  await writeRuntimeScripts(site.outDir);
+  await writeRuntimeScripts(site);
 
   const routes = await listMarkdownRoutes(site);
   site.routes = routes;
@@ -304,12 +323,6 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
 
   await writeRedirectOutputs({ site, previousCache, nextCache });
 
-  const activeRoutes = new Set([
-    ...routes,
-    "/404",
-    ...site.redirects.rules.map((rule) => rule.from),
-  ]);
-  await removeStaleRouteOutputs(site.outDir, previousCache, activeRoutes);
   await writeBuildCache(site.cacheDir, nextCache);
   await writeSearchIndex(site, renderedPages, redirectFromRoutes(site.redirects));
   if (site.site.url && site.build.sitemap) {
@@ -324,16 +337,34 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
     );
   }
   await invokeBuildEnd(site, renderedPages);
+  await finalizeManagedOutputs(site);
 }
 
-async function copyClientAssets(fromDir: string, toDir: string): Promise<void> {
+async function copyClientAssets(fromDir: string, toDir: string, site: SiteConfig): Promise<void> {
   const entries = await fs.readdir(fromDir, { withFileTypes: true });
   for (const ent of entries) {
     if (ent.name === ".vite") continue;
     const src = path.join(fromDir, ent.name);
     const dest = path.join(toDir, ent.name);
     await fs.cp(src, dest, { recursive: true });
+    await claimCopiedTree(site, toDir, dest, "client");
   }
+}
+
+async function claimCopiedTree(
+  site: SiteConfig,
+  outDir: string,
+  abs: string,
+  owner: string,
+): Promise<void> {
+  const stat = await fs.lstat(abs);
+  if (stat.isDirectory()) {
+    const entries = await fs.readdir(abs);
+    for (const entry of entries) await claimCopiedTree(site, outDir, path.join(abs, entry), owner);
+    return;
+  }
+  if (!stat.isFile()) return;
+  await claimManagedFile(site, outDir, path.relative(outDir, abs), owner);
 }
 
 async function copyPublicDir(srcDir: string, outDir: string): Promise<void> {
@@ -346,12 +377,13 @@ async function copyPublicDir(srcDir: string, outDir: string): Promise<void> {
   await fs.cp(publicDir, outDir, { recursive: true, dereference: true });
 }
 
-async function writeRuntimeScripts(outDir: string): Promise<void> {
+async function writeRuntimeScripts(site: SiteConfig): Promise<void> {
   await fs.writeFile(
-    path.join(outDir, PREACTPRESS_THEME_SCRIPT),
+    path.join(site.outDir, PREACTPRESS_THEME_SCRIPT),
     PREACTPRESS_THEME_BOOT_SCRIPT,
     "utf8",
   );
+  claimManagedOutput(site, PREACTPRESS_THEME_SCRIPT, PREACTPRESS_THEME_BOOT_SCRIPT, "runtime");
 }
 
 async function writeRouteArtifacts(opts: {
@@ -396,6 +428,15 @@ async function writeRouteArtifacts(opts: {
     contentPath: opts.contentPath,
     mtime: new Date().toISOString(),
   };
+  claimManagedOutput(opts.site, opts.htmlPath, opts.html, "route");
+  if (contentFile && opts.page.kind === "markdown") {
+    claimManagedOutput(
+      opts.site,
+      opts.contentPath ?? "",
+      JSON.stringify(serializablePage(opts.page, opts.site)),
+      "route",
+    );
+  }
 }
 
 function serializablePage(page: PageView, site: SiteConfig): unknown {
@@ -452,19 +493,15 @@ async function writeSitemap(
       return `  <url><loc>${escapeHtml(absoluteUrl(site, canonicalRoute))}</loc>${lastmod}${localeAlternates}${versionAlternates}</url>`;
     })
     .join("\n");
-  await fs.writeFile(
-    path.join(site.outDir, "sitemap.xml"),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`,
-    "utf8",
-  );
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
+  await fs.writeFile(path.join(site.outDir, "sitemap.xml"), sitemap, "utf8");
+  claimManagedOutput(site, "sitemap.xml", sitemap, "sitemap");
 }
 
 async function writeRobots(site: SiteConfig): Promise<void> {
-  await fs.writeFile(
-    path.join(site.outDir, "robots.txt"),
-    `User-agent: *\nAllow: /\nSitemap: ${absoluteUrl(site, "/sitemap.xml").replace(/\/$/, "")}\n`,
-    "utf8",
-  );
+  const robots = `User-agent: *\nAllow: /\nSitemap: ${absoluteFileUrl(site, "/sitemap.xml")}\n`;
+  await fs.writeFile(path.join(site.outDir, "robots.txt"), robots, "utf8");
+  claimManagedOutput(site, "robots.txt", robots, "robots");
 }
 
 async function writeSearchIndex(
@@ -484,9 +521,7 @@ async function writeSearchIndex(
       excerpt: page.kind === "markdown" ? excerptFromHtml(page.html) : page.description,
       tags: page.tags ?? [],
     }));
-  await fs.writeFile(
-    path.join(site.outDir, "preactpress-search.json"),
-    JSON.stringify(entries),
-    "utf8",
-  );
+  const searchIndex = JSON.stringify(entries);
+  claimManagedOutput(site, "preactpress-search.json", searchIndex, "search");
+  await fs.writeFile(path.join(site.outDir, "preactpress-search.json"), searchIndex, "utf8");
 }

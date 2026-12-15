@@ -72,3 +72,10 @@ jobs:
 
       - name: Verify package tarball
         run: pnpm run pack:dry-run
+
+      - name: Check package budget
+        run: pnpm run check:package-budget
+
+      - name: Packed consumer install
+        if: matrix.node-version == 22
+        run: pnpm run check:packed-consumer
