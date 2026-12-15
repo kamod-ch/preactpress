@@ -1,22 +1,10 @@
 import type { FunctionalComponent } from "preact";
 import type { Hero as HeroConfig, ThemeableImage } from "../../shared/pageChrome.js";
+import { withBase } from "../theme-utils.js";
 
 interface HeroProps {
   hero: HeroConfig;
   base: string;
-}
-
-function withBase(base: string, link: string): string {
-  if (
-    /^(?:[a-z]+:)?\/\//i.test(link) ||
-    /^(?:data|mailto|tel):/i.test(link) ||
-    link.startsWith("#")
-  ) {
-    return link;
-  }
-  const b = base === "/" ? "" : base.replace(/\/$/, "");
-  const l = link.startsWith("/") ? link : `/${link}`;
-  return `${b}${l}`;
 }
 
 function renderImage(image: ThemeableImage | undefined, base: string) {

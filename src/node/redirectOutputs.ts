@@ -2,10 +2,11 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import type { ResolvedConfig, ResolvedRedirect, ResolvedRedirects } from "./siteConfig.js";
 import { escapeAttr, escapeHtml } from "../shared/escapeHtml.js";
-import { publicUrl } from "../shared/url.js";
+import { pagePublicPath } from "../shared/url.js";
 import { absoluteUrl } from "./html.js";
 import type { BuildCache } from "./buildCache.js";
 import { fileExists, hashContent } from "./buildCache.js";
+import { claimManagedOutput } from "./outputManifest.js";
 
 function routeToOutPath(route: string, cleanUrls = true): string {
   if (route === "/") return "index.html";
@@ -33,7 +34,7 @@ export interface RedirectMetadataFile {
 
 function redirectDestinationUrl(site: ResolvedConfig, rule: ResolvedRedirect): string {
   if (rule.external) return rule.to;
-  return publicUrl(site.site.base, rule.target === "/" ? "/" : rule.target);
+  return pagePublicPath(site.site.base, rule.target, site.cleanUrls !== false);
 }
 
 function redirectCanonicalUrl(site: ResolvedConfig, rule: ResolvedRedirect): string {
@@ -115,20 +116,17 @@ export async function writeRedirectOutputs(opts: {
         htmlPath,
         mtime: new Date().toISOString(),
       };
+      claimManagedOutput(site, htmlPath, html, "redirect");
     }
   }
 
   if (redirects.generateRedirectsFile) {
-    await fs.writeFile(
-      path.join(site.outDir, "_redirects"),
-      renderRedirectsFile(redirects.rules),
-      "utf8",
-    );
+    const redirectsFile = renderRedirectsFile(redirects.rules);
+    await fs.writeFile(path.join(site.outDir, "_redirects"), redirectsFile, "utf8");
+    claimManagedOutput(site, "_redirects", redirectsFile, "redirect");
   }
 
-  await fs.writeFile(
-    path.join(site.outDir, "preactpress-redirects.json"),
-    `${JSON.stringify(renderRedirectMetadata(redirects), null, 2)}\n`,
-    "utf8",
-  );
+  const metadata = `${JSON.stringify(renderRedirectMetadata(redirects), null, 2)}\n`;
+  await fs.writeFile(path.join(site.outDir, "preactpress-redirects.json"), metadata, "utf8");
+  claimManagedOutput(site, "preactpress-redirects.json", metadata, "redirect");
 }

@@ -47,7 +47,7 @@ All exports require `site.url` so canonical links resolve correctly.
 - Project name and description
 - Documentation areas from the sidebar
 - Important entry points from the top navigation
-- Links to HTML pages and matching markdown representations
+- Links to HTML pages. Markdown links are included only when a `.md` file is actually written. MDX pages keep the HTML link. File links such as `/llms.txt` and `/api/context.json` have no trailing slash.
 - API reference routes (paths under `/api/` or pages tagged by TypeDoc/OpenAPI plugins)
 - Version and locale lists when configured
 - Links to `llms-full.txt` and `context.json`
@@ -65,7 +65,7 @@ Pages marked `draft: true`, tag index pages, `/404`, and routes matched by `ai.e
 
 ### Large sites
 
-When the combined output exceeds `ai.maxBundleBytes` (default `1_500_000`), PreactPress splits the export into numbered bundles such as `llms-full-1.txt` and `llms-full-2.txt`. A warning is logged during build, and `llms.txt` links to each bundle.
+When the combined output exceeds `ai.maxBundleBytes` (default `1_500_000`), PreactPress splits structured page blocks into numbered bundles such as `llms-full-1.txt` and `llms-full-2.txt`. Splits prefer headings and paragraphs and keep fenced code, including fences that contain `---`, intact. Sizes are UTF-8 bytes and include headings, separators, and the final newline. A later build that needs fewer bundles removes the old numbered files. A limit below 64 bytes is rejected. Empty documentation writes a single empty bundle. If one unsplittable block is larger than the limit, the build fails and names the route, its byte size, and the configured limit. A warning is logged when a split succeeds, and `llms.txt` links to each bundle.
 
 ## context.json
 

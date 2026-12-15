@@ -9,18 +9,7 @@ import {
 } from "../shared/theme.js";
 import { slugifySegment } from "../shared/slug.js";
 
-export function withBase(base: string, link: string): string {
-  if (
-    /^(?:[a-z]+:)?\/\//i.test(link) ||
-    /^(?:data|mailto|tel):/i.test(link) ||
-    link.startsWith("#")
-  ) {
-    return link;
-  }
-  const b = base === "/" ? "" : base.replace(/\/$/, "");
-  const l = link.startsWith("/") ? link : `/${link}`;
-  return `${b}${l}`;
-}
+export { withBase } from "../shared/url.js";
 
 export function normalizeLink(link: string): string {
   const clean = link.split(/[?#]/, 1)[0] || "/";

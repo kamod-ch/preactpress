@@ -102,7 +102,7 @@ describe("redirects", () => {
     expect(renderRedirectsFile([rule])).toBe("/old-guide  /guide/new-guide  301\n");
     const html = renderRedirectHtml(site, rule);
     expect(html).toContain('rel="canonical" href="https://example.com/guide/new-guide/"');
-    expect(html).toContain('content="0;url=/guide/new-guide"');
+    expect(html).toContain('content="0;url=/guide/new-guide/"');
     expect(html).toContain('name="robots" content="noindex"');
   });
 

@@ -1,5 +1,6 @@
 /** @jsx h */
 import { h } from "preact";
+import { siteHref } from "./siteHref.ts";
 
 const benefits = [
   {
@@ -31,7 +32,7 @@ export default function BenefitsGrid() {
       </div>
       <div class="pp-mkt-card-grid pp-mkt-card-grid-three">
         {benefits.map((benefit, index) => (
-          <a class="pp-mkt-card" href={benefit.href} key={benefit.title}>
+          <a class="pp-mkt-card" href={siteHref(benefit.href)} key={benefit.title}>
             <span class="pp-mkt-card-index" aria-hidden="true">
               0{index + 1}
             </span>

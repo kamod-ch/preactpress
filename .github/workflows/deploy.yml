@@ -62,6 +62,8 @@ jobs:
         working-directory: templates/docs
         env:
           PREACTPRESS_INCLUDE_MATOMO: "true"
+          PREACTPRESS_OFFICIAL_SITE: "true"
+          VITE_PREACTPRESS_DEMO_VIDEO: /preactpress-in-30-seconds.mp4
         run: node ../../bin/preactpress.mjs build . --base /${{ github.event.repository.name }}/
 
       - name: Build live template demos

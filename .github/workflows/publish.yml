@@ -20,6 +20,6 @@ jobs:
       - uses: kamod-ch/.github/.github/actions/npm-publish-on-tag@main
         with:
           node-version: "22.14.0"
-          pre-publish: pnpm exec playwright install --with-deps chromium webkit && pnpm release:check && node ./scripts/check-npm-publish-auth.mjs
+          pre-publish: pnpm exec playwright install --with-deps chromium webkit && pnpm release:check && node ./scripts/check-npm-publish-auth.mjs && pnpm run check:packed-consumer
           publish: pnpm release:publish
           npm-token: ${{ secrets.NPM_TOKEN }}

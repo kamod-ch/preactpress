@@ -10,8 +10,8 @@ import {
   generateLlmsFullTxt,
   generateLlmsTxt,
   markdownOutPath,
-  splitFullDocumentation,
 } from "../src/node/aiExports.js";
+import { splitDocumentationBlocks } from "../src/node/aiBundles.js";
 import { resolveConfigForBuild } from "../src/node/config.js";
 import type { PageView } from "../src/client/types.js";
 
@@ -82,8 +82,10 @@ describe("aiExports", () => {
       expect(llms).toContain("# Demo Docs");
       expect(llms).toContain("> AI-ready docs");
       expect(llms).toContain("[Getting started](https://example.com/guide/");
-      expect(llms).toContain("Markdown: https://example.com/guide.md/");
-      expect(llms).toContain("[context.json](https://example.com/api/context.json/");
+      expect(llms).toContain("Markdown: https://example.com/guide.md");
+      expect(llms).not.toContain("guide.md/");
+      expect(llms).toContain("[context.json](https://example.com/api/context.json)");
+      expect(llms).not.toContain("context.json/");
     } finally {
       await fs.rm(root, { recursive: true, force: true });
     }
@@ -120,11 +122,54 @@ describe("aiExports", () => {
     expect(full).not.toContain("<p>");
   });
 
+  it("keeps fences, unicode, and continuation order inside bundle limits", () => {
+    const fence = "```md\n---\ntitle: inside\n---\n```";
+    const paragraph = "Größe 😀 table row";
+    const { bundles, errors } = splitDocumentationBlocks(
+      [
+        {
+          route: "/guide",
+          text: `---\nsource: https://example.com/guide/\ntitle: Guide\n---\n\n# Guide\n\n${fence}\n\n${paragraph}\n\nSecond paragraph`,
+        },
+      ],
+      220,
+    );
+    expect(errors).toEqual([]);
+    const combined = bundles.join("\n");
+    expect(combined).toContain(fence);
+    expect(combined.indexOf(paragraph)).toBeLessThan(combined.indexOf("Second paragraph"));
+    for (const bundle of bundles) {
+      expect(Buffer.byteLength(bundle, "utf8")).toBeLessThanOrEqual(220);
+    }
+    const empty = splitDocumentationBlocks([], 64);
+    expect(empty.bundles).toEqual(["\n"]);
+    const tiny = splitDocumentationBlocks([{ route: "/x", text: "hello" }], 8);
+    expect(tiny.errors[0]?.message).toContain("too small");
+    expect(tiny.errors[0]?.message).toContain("8");
+    const huge = "z".repeat(500);
+    const unsplittable = splitDocumentationBlocks(
+      [{ route: "/huge", text: `---\ntitle: Huge\n---\n\n\`\`\`\n${huge}\n\`\`\`` }],
+      80,
+    );
+    expect(unsplittable.errors[0]?.route).toBe("/huge");
+    expect(unsplittable.errors[0]?.message).toContain("80");
+    expect(unsplittable.bundles).toEqual([]);
+  });
+
   it("splits oversized llms-full output into bundles", () => {
-    const large = `${"x".repeat(900_000)}\n\n---\n\n${"y".repeat(900_000)}\n`;
-    const { bundles, warning } = splitFullDocumentation(large, 1_000_000);
-    expect(bundles).toHaveLength(2);
-    expect(warning).toContain("split into 2 bundle(s)");
+    const { bundles, warning, errors } = splitDocumentationBlocks(
+      [
+        { route: "/a", text: "x".repeat(800) },
+        { route: "/b", text: "y".repeat(800) },
+      ],
+      900,
+    );
+    expect(errors).toEqual([]);
+    expect(bundles.length).toBeGreaterThan(1);
+    expect(warning).toContain("split into");
+    for (const bundle of bundles) {
+      expect(Buffer.byteLength(bundle, "utf8")).toBeLessThanOrEqual(900);
+    }
   });
 
   it("builds llms.txt, llms-full.txt, and context.json when ai is enabled", async () => {
@@ -161,7 +206,8 @@ describe("aiExports", () => {
       const aboutMd = await fs.readFile(path.join(root, "dist", "about.md"), "utf8");
 
       expect(llms).toContain("# AI Docs");
-      expect(llms).toContain("[context.json](https://example.com/api/context.json/");
+      expect(llms).toContain("[context.json](https://example.com/api/context.json)");
+      expect(llms).not.toContain("context.json/");
       expect(full).toContain("source: https://example.com/about/");
       expect(aboutMd).toContain("# About us");
       expect(context.version).toBe(1);

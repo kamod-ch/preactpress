@@ -42,6 +42,9 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm run build
 
+      - name: Packed consumer install
+        run: pnpm run check:packed-consumer
+
       - name: Create release PR or publish to npm
         id: changesets
         uses: changesets/action@v2
