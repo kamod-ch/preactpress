@@ -165,16 +165,18 @@ While contributing from this repository, use the root scripts (`pnpm run dev:doc
 
 Official plugins live under [`packages/`](./packages/) and are documented on the site:
 
-| Plugin                                    | Purpose                                                  |
-| ----------------------------------------- | -------------------------------------------------------- |
-| `@preactpress/plugin-mermaid`             | Mermaid diagrams in Markdown                             |
-| `@preactpress/plugin-playground`          | Live Preact sandboxes in MDX                             |
-| `@preactpress/plugin-typedoc`             | TypeScript API reference from TypeDoc                    |
-| `@preactpress/plugin-component-reference` | Component prop tables in MDX                             |
-| `@preactpress/plugin-design-manifest`     | Optional design-token adapter for component metadata     |
-| `@preactpress/plugin-component-explorer`  | Static component explorer, controls, and generated pages |
-| `@preactpress/plugin-openapi`             | REST API docs from OpenAPI 3.x                           |
-| `@preactpress/plugin-changelog`           | Changelog pages from GitHub Releases or local files      |
+| Plugin                                    | Purpose                                                   |
+| ----------------------------------------- | --------------------------------------------------------- |
+| `@preactpress/plugin-mermaid`             | Mermaid diagrams in Markdown                              |
+| `@preactpress/plugin-playground`          | Live Preact sandboxes in MDX                              |
+| `@preactpress/plugin-typedoc`             | TypeScript API reference from TypeDoc                     |
+| `@preactpress/plugin-component-reference` | Component prop tables in MDX                              |
+| `@preactpress/plugin-design-manifest`     | Optional design-token adapter for component metadata      |
+| `@preactpress/plugin-component-explorer`  | Static component explorer, controls, and generated pages  |
+| `@preactpress/plugin-openapi`             | REST API docs from OpenAPI 3.x                            |
+| `@preactpress/plugin-changelog`           | Changelog pages from GitHub Releases or local files       |
+| `@preactpress/plugin-mcp`                 | Optional local MCP server for the documentation index     |
+| `@preactpress/plugin-skills`              | Optional agent-skill directory from the component catalog |
 
 Register plugins in `.preactpress/config.ts`:
 

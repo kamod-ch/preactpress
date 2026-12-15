@@ -33,6 +33,9 @@ importers:
       '@docsearch/js':
         specifier: ^5.2.0
         version: 5.2.0
+      '@mdx-js/mdx':
+        specifier: ^3.1.1
+        version: 3.1.1(supports-color@7.2.0)
       '@mdx-js/rollup':
         specifier: ^3.1.1
         version: 3.1.1(rollup@4.71.0)(supports-color@7.2.0)
@@ -2809,6 +2812,7 @@ snapshots:
     dependencies:
       '@docsearch/css': 5.2.0
       '@docsearch/js': 5.2.0
+      '@mdx-js/mdx': 3.1.1(supports-color@7.2.0)
       '@mdx-js/rollup': 3.1.1(rollup@4.71.0)(supports-color@7.2.0)
       '@preact/preset-vite': 2.10.6(@babel/core@7.29.19(supports-color@7.2.0))(preact@11.3.0)(rollup@4.71.0)(supports-color@7.2.0)(vite@8.4.3(@types/node@26.6.12)(yaml@2.9.1))
       '@shikijs/transformers': 4.6.1

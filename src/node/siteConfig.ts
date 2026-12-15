@@ -401,6 +401,14 @@ export interface AiExportsConfig {
   maxBundleBytes?: number;
   /** Write a JSONL chunk export for retrieval workflows. Default `false`. */
   chunks?: boolean;
+  /**
+   * Write a project `ai.json` next to the docs config.
+   * `true` writes the minimal v1 document. A string is `context.docs` and must be a relative path.
+   * An existing `ai.json` is never overwritten.
+   */
+  aiJson?: boolean | string;
+  /** Minimum pass ratio (0–1) for `preactpress ai audit`. Omitted rules are not gated. */
+  audit?: Partial<Record<import("./aiAudit.js").AiAuditRuleId, number>>;
 }
 
 export interface ResolvedAiExportsConfig {
@@ -412,6 +420,8 @@ export interface ResolvedAiExportsConfig {
   exclude: string[];
   maxBundleBytes: number;
   chunks: boolean;
+  aiJson: false | string;
+  audit: Partial<Record<import("./aiAudit.js").AiAuditRuleId, number>>;
 }
 
 /** Client-safe subset of AI export settings exposed to the default theme. */

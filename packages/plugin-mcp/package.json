@@ -1,0 +1,45 @@
+{
+  "name": "@preactpress/plugin-mcp",
+  "version": "0.1.0",
+  "description": "Optional local MCP server for a PreactPress documentation index",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kamod-ch/preactpress.git",
+    "directory": "packages/plugin-mcp"
+  },
+  "bin": {
+    "preactpress-mcp": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "pnpm run build",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@kamod-ch/preactpress": "workspace:*",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "peerDependencies": {
+    "@kamod-ch/preactpress": ">=3.3.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

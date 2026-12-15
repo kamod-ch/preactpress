@@ -88,6 +88,27 @@ export function openapiPlugin(options: OpenApiPluginOptions): PreactPressPlugin 
         { timestamp: true },
       );
     },
+
+    async collectAiCatalog(context) {
+      const result = await runGeneration(
+        context.root,
+        context.config.srcDir,
+        context.config.cacheDir,
+        context.config.configDir,
+      );
+      return {
+        symbols: Object.values(result.manifest.operations).map((operation) => ({
+          id: `openapi#${operation.operationId ?? operation.id}`,
+          name: operation.operationId ?? operation.id,
+          kind: "operation",
+          packageName: "openapi",
+          language: "http",
+          signature: `${operation.method.toUpperCase()} ${operation.path}`,
+          route: operation.route,
+          deprecated: operation.deprecated === true,
+        })),
+      };
+    },
   };
 }
 

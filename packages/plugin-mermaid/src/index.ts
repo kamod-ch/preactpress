@@ -22,6 +22,12 @@ export function mermaidPlugin(options: MermaidPluginOptions = {}): PreactPressPl
       if (!languages.has(lang.toLowerCase())) return undefined;
       return renderMermaidFenceHtml(code);
     },
+    renderAiComponent(input) {
+      if (input.name !== "Mermaid") return undefined;
+      const chart = input.attributes.chart ?? input.attributes.code ?? input.children;
+      if (!chart) return "Mermaid diagram is missing.";
+      return ["```mermaid", chart.replace(/\n$/, ""), "```"].join("\n");
+    },
   };
 }
 

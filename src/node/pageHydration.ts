@@ -6,6 +6,8 @@ import { resolvePageTags } from "../shared/tags.js";
 import { pageImageFromMeta, pageTypeFromMeta } from "../shared/pageMeta.js";
 import type { ContentFile } from "./content.js";
 import { applyTransformPageData } from "./hooks.js";
+import { mdxSourceToMarkdown, type AiComponentRenderer } from "./mdxToMarkdown.js";
+import fs from "node:fs/promises";
 
 export interface PagePipelineContext {
   command: "serve" | "build";
@@ -38,7 +40,7 @@ export function clonePageView(page: PageView): PageView {
   if (page.kind === "markdown") {
     return { ...shared, kind: "markdown", html: page.html, markdown: page.markdown };
   }
-  return { ...shared, kind: "mdx", Component: page.Component };
+  return { ...shared, kind: "mdx", Component: page.Component, markdown: page.markdown };
 }
 
 /** Render markdown body when the virtual pages module only carries metadata. */
@@ -50,6 +52,12 @@ export async function hydrateRoutePage(
   routes: string[],
   context: PagePipelineContext = BUILD_PAGE_PIPELINE,
 ): Promise<PageView> {
+  if (page.kind === "mdx") {
+    if (!file || page.markdown) return page;
+    const source = await fs.readFile(file.file, "utf8");
+    const markdown = await mdxSourceToMarkdown(source, await pluginAiRenderer(site));
+    return { ...page, markdown };
+  }
   if (page.kind !== "markdown" || page.html) return page;
   if (!file) return page;
 
@@ -94,4 +102,15 @@ export async function prepareRoutePage(
 ): Promise<PageView> {
   const hydrated = await hydrateRoutePage(site, route, clonePageView(page), file, routes, context);
   return applyTransformPageData(site, route, hydrated, context);
+}
+
+async function pluginAiRenderer(site: SiteConfig): Promise<AiComponentRenderer> {
+  return async (input) => {
+    for (const plugin of site.plugins ?? []) {
+      if (!plugin.renderAiComponent) continue;
+      const replacement = await plugin.renderAiComponent(input);
+      if (typeof replacement === "string") return replacement;
+    }
+    return undefined;
+  };
 }

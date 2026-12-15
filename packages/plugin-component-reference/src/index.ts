@@ -124,6 +124,30 @@ export function componentReferencePlugin(
 
       return { ...page, tags: [...tags] };
     },
+
+    async collectAiCatalog(context) {
+      const manifest = await loadManifest(context.root, context.config.configDir);
+      return {
+        components: Object.values(manifest.components).map((entry) => ({
+          id: `component-reference#${entry.exportName}`,
+          name: entry.exportName,
+          packageName: "component-reference",
+          language: "typescript",
+          props: entry.props.map((prop) => ({
+            name: prop.name,
+            type: prop.type,
+            required: prop.required,
+            defaultValue: prop.defaultValue,
+            description: prop.description,
+            deprecated: Boolean(prop.deprecated),
+          })),
+          examples: (entry.examples ?? []).map((source, index) => ({
+            id: `${entry.exportName}-example-${index + 1}`,
+            source,
+          })),
+        })),
+      };
+    },
   };
 }
 

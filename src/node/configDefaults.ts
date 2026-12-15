@@ -141,6 +141,13 @@ export function resolveAiExportsConfig(
     exclude: input.exclude ?? ["/404", "/tags/**"],
     maxBundleBytes: input.maxBundleBytes ?? DEFAULT_AI_MAX_BUNDLE_BYTES,
     chunks: input.chunks ?? false,
+    aiJson:
+      input.aiJson === true
+        ? ""
+        : input.aiJson === false || input.aiJson === undefined
+          ? false
+          : input.aiJson,
+    audit: input.audit ?? {},
   };
 }
 

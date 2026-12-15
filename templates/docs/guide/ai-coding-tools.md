@@ -47,7 +47,7 @@ All exports require `site.url` so canonical links resolve correctly.
 - Project name and description
 - Documentation areas from the sidebar
 - Important entry points from the top navigation
-- Links to HTML pages. Markdown links are included only when a `.md` file is actually written. MDX pages keep the HTML link. File links such as `/llms.txt` and `/api/context.json` have no trailing slash.
+- Links to HTML pages. Markdown links are included only when a `.md` file is actually written. MDX pages are converted to markdown without running their components, then linked the same way as markdown pages. File links such as `/llms.txt` and `/api/context.json` have no trailing slash.
 - API reference routes (paths under `/api/` or pages tagged by TypeDoc/OpenAPI plugins)
 - Version and locale lists when configured
 - Links to `llms-full.txt` and `context.json`
@@ -83,13 +83,63 @@ The context index uses this shape:
 }
 ```
 
-`pages` lists every exported route with titles, descriptions, canonical URLs, optional markdown URLs, and heading outlines. Plugins can attach `symbols` or `components` arrays to page frontmatter; those entries are merged into the top-level lists.
+`pages` lists every exported route with titles, descriptions, canonical URLs, optional markdown URLs, and heading outlines. Plugins can attach `symbols` or `components` arrays to page frontmatter. Only public fields (`name`, `route`, `id`, `kind`, `packageName`, `version`, `language`, `workspace`, `signature`, `deprecated`, `anchor`, `detailUrl`) are copied. Other frontmatter keys stay out of the index.
+
+`catalog` is an additional versioned block. It does not replace `version`, `pages`, `symbols`, or `components`. Optional plugins contribute public symbols, operations, components, and design tokens. Each entry has a stable id such as `typedoc#add` or `package#Button`. The same simple name from two packages is kept twice and listed in `ambiguousNames`. Large records are also written to `api/catalog/<id>.json`, referenced by a relative `detailUrl`.
+
+## MDX pages
+
+MDX is parsed to an abstract syntax tree. Imports and JavaScript expressions are removed, not executed. Headings, paragraphs, lists, tables, links, and fenced code stay. `Playground`, `Mermaid`, and `ComponentReference` become static markdown. A playground without a static `code` string is reported as missing. Other components keep their text and static `http` attributes. The same markdown is used for the page file, `llms-full.txt`, the context index, and **Copy page as Markdown**. It is not inlined into the main JavaScript bundle.
+
+## Commands
+
+`preactpress ai` is separate from `preactpress check` and `preactpress doctor`.
+
+| Command       | What it does                                                                              | What it does not do              |
+| ------------- | ----------------------------------------------------------------------------------------- | -------------------------------- |
+| `check`       | Validates links, routes, nav, redirects, and i18n                                         | Does not score AI coverage       |
+| `doctor`      | Read-only diagnosis of the project environment                                            | Does not read AI export quality  |
+| `ai generate` | Runs the normal production build, including plugins and MDX                               | Does not call an external model  |
+| `ai validate` | Reads the existing `dist` artifacts                                                       | Does not rebuild                 |
+| `ai inspect`  | Shows one route, component, or symbol, including its origin and examples                  | Does not rebuild                 |
+| `ai audit`    | Scores valid links, exported pages, documented symbols, complete components, and examples | Does not rebuild or call a model |
+
+```bash
+preactpress ai generate
+preactpress ai validate
+preactpress ai inspect --component Button --format json
+preactpress ai audit --format json --min ai/links-valid=1
+```
+
+Audit output includes a numerator and a denominator for each rule. A rule with nothing to measure is `not-applicable` and does not fail the command. Stable rule ids are `ai/links-valid`, `ai/pages-exported`, `ai/symbols-documented`, `ai/components-complete`, and `ai/examples-present`. Thresholds can also be set in `ai.audit`.
+
+`--format kamod` maps failed rules into the `llm_context` category of the report shape in `kamod-ai-audit/packages/core/src/types.ts`. It is a mapping of these rules, not an HTML crawl, and it does not call a model.
+
+## ai.json
+
+The [ai.json](https://ai-json.org/schema/v1.json) document is optional. The checked schema is version 1, `$id` `https://ai-json.org/schema/v1.json`, with a local copy at `ai.json.org/ai.json/schema/v1.json`. PreactPress does not write `ai.json` unless `ai.aiJson` is set.
+
+```ts
+ai: {
+  aiJson: true,
+}
+```
+
+The written file contains `$schema`, `version`, `project.name`, `project.type` (`docs`), and an empty `commands` object. It does not add permissions, secrets, or a directory listing. `ai.aiJson` may instead be a relative `context.docs` path. An `ai.json` that is already in the project is left unchanged when the bytes differ.
+
+## Local MCP server
+
+`preactpress mcp` is available when the optional `@preactpress/plugin-mcp` package is installed. It speaks MCP revision `2024-11-05` over stdio and reads only `api/context.json` plus the relative catalog files that index points at. It is not part of the core install.
+
+## Agent skills
+
+`preactpress skills generate --out <directory>` is available when the optional `@preactpress/plugin-skills` package is installed. It writes a `SKILL.md` per package from the catalog. The `name` and `description` frontmatter matches the skill files used by Cursor and Codex in this workspace. The command refuses personal agent directories and does not install skills for you.
 
 ## Copy page as Markdown
 
 When `ai.copyMarkdown` is enabled, the default theme shows a **Copy page as Markdown** button in the page footer. The button copies the processed markdown body (after includes and snippets), not the rendered HTML.
 
-Custom themes can reuse `pageMarkdownForCopy()` from `@kamod-ch/preactpress/shared` or read `page.markdown` on markdown pages loaded from content chunks.
+Custom themes can reuse `pageMarkdownForCopy()` from `@kamod-ch/preactpress/shared` or read `page.markdown` on markdown and MDX pages loaded from content chunks.
 
 ## Configuration reference
 
@@ -103,6 +153,8 @@ Custom themes can reuse `pageMarkdownForCopy()` from `@kamod-ch/preactpress/shar
 | `exclude`        | `["/404", "/tags/**"]`   | Route globs omitted from exports                              |
 | `maxBundleBytes` | `1500000`                | Split threshold for `llms-full`                               |
 | `chunks`         | `false`                  | Reserved for JSONL chunk exports                              |
+| `aiJson`         | off                      | Write a minimal project `ai.json` only when set               |
+| `audit`          | `{}`                     | Minimum ratios for `preactpress ai audit`                     |
 
 Set `ai: false` to disable all AI exports.
 

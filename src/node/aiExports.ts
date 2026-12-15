@@ -15,8 +15,21 @@ import {
   renderDocumentation,
   splitDocumentationBlocks,
 } from "./aiBundles.js";
-import type { BuildResult } from "./pluginTypes.js";
+import type { BuildResult, PluginContext } from "./pluginTypes.js";
 import type { NavItem, ResolvedConfig, ResolvedI18n, ResolvedVersions } from "./siteConfig.js";
+import {
+  componentCatalogMarkdown,
+  mergeCatalog,
+  publicSymbolRecord,
+  type AiCatalogContribution,
+  type CatalogComponent,
+  type CatalogSymbol,
+} from "./aiCatalog.js";
+import { assertRelativeDocsPath, createDocsAiJson, writeProjectAiJson } from "./aiJson.js";
+import { createPluginContext } from "./pluginRuntime.js";
+import { pageMarkdownForCopy, serializablePageForClient } from "../shared/aiMarkdown.js";
+
+export { pageMarkdownForCopy, serializablePageForClient };
 
 export interface AiPageEntry {
   route: string;
@@ -44,6 +57,7 @@ export interface ContextIndexDocument {
   components: Array<Record<string, unknown>>;
   versions: Array<{ value: string; label: string; link?: string; archived?: boolean }>;
   locales: Array<{ key: string; label: string; lang: string; link?: string }>;
+  catalog: ReturnType<typeof mergeCatalog>;
 }
 
 export function markdownOutPath(route: string): string {
@@ -152,12 +166,25 @@ export function planAiPages(config: ResolvedConfig, entries: AiPageEntry[]): Pla
   return entries.map(({ route, page }) => {
     const pageUrl = config.site.url ? absoluteUrl(config, route) : route;
     const producesMarkdown =
-      pageMarkdown && page.kind === "markdown" && Boolean(page.markdown?.trim());
+      pageMarkdown &&
+      (page.kind === "markdown" || page.kind === "mdx") &&
+      Boolean(page.markdown?.trim());
     const markdownPath = producesMarkdown ? `/${markdownOutPath(route)}` : undefined;
     const markdownUrl =
       markdownPath && config.site.url ? absoluteFileUrl(config, markdownPath) : markdownPath;
     return { route, page, pageUrl, markdownPath, markdownUrl };
   });
+}
+
+function yamlScalar(value: string): string {
+  if (/[\n#"'`]|^\s|\s$|: /.test(value)) return JSON.stringify(value);
+  return value;
+}
+
+function exportedMarkdown(page: PageView): string {
+  if ((page.kind === "markdown" || page.kind === "mdx") && page.markdown?.trim())
+    return page.markdown.trim();
+  return page.description?.trim() ?? "";
 }
 
 function formatPageMarkdownBlock(config: ResolvedConfig, route: string, page: PageView): string {
@@ -167,18 +194,14 @@ function formatPageMarkdownBlock(config: ResolvedConfig, route: string, page: Pa
   const locale = localeFromRoute(route, config.i18n)?.key;
   const version = versionFromRoute(route, config.versions, config.i18n)?.value;
   const metaLines = [
-    `source: ${url}`,
-    `title: ${title}`,
-    description ? `description: ${description}` : undefined,
-    locale ? `locale: ${locale}` : undefined,
-    version ? `version: ${version}` : undefined,
+    `source: ${yamlScalar(url)}`,
+    `title: ${yamlScalar(title)}`,
+    description ? `description: ${yamlScalar(description)}` : undefined,
+    locale ? `locale: ${yamlScalar(locale)}` : undefined,
+    version ? `version: ${yamlScalar(version)}` : undefined,
   ].filter(Boolean);
 
-  const body =
-    page.kind === "markdown" && page.markdown
-      ? page.markdown.trim()
-      : (page.description?.trim() ?? "");
-
+  const body = exportedMarkdown(page);
   const heading = title && !body.startsWith("# ") ? `# ${title}\n\n` : "";
   return `---\n${metaLines.join("\n")}\n---\n\n${heading}${body}`.trim();
 }
@@ -329,16 +352,32 @@ export function generateLlmsFullTxt(config: ResolvedConfig, entries: AiPageEntry
 export function generateContextIndex(
   config: ResolvedConfig,
   entries: AiPageEntry[],
+  contributions: AiCatalogContribution[] = [],
 ): ContextIndexDocument {
   const symbols: Array<Record<string, unknown>> = [];
   const components: Array<Record<string, unknown>> = [];
+  const fromPages: AiCatalogContribution = { symbols: [], components: [] };
+  const visible = new Set(entries.map((entry) => entry.route));
 
   const pages = entries.map(({ route, page }) => {
     const metaSymbols = page.meta.symbols;
     if (Array.isArray(metaSymbols)) {
       for (const symbol of metaSymbols) {
         if (symbol && typeof symbol === "object") {
-          symbols.push({ ...(symbol as Record<string, unknown>), route });
+          const record = publicSymbolRecord(symbol as Record<string, unknown>, route);
+          symbols.push(record);
+          const name = typeof record.name === "string" ? record.name : undefined;
+          if (name) {
+            fromPages.symbols?.push({
+              id: typeof record.id === "string" ? record.id : `${route}#${name}`,
+              name,
+              route,
+              kind: typeof record.kind === "string" ? record.kind : undefined,
+              packageName: typeof record.packageName === "string" ? record.packageName : undefined,
+              signature: typeof record.signature === "string" ? record.signature : undefined,
+              deprecated: record.deprecated === true,
+            });
+          }
         }
       }
     }
@@ -346,7 +385,25 @@ export function generateContextIndex(
     if (Array.isArray(metaComponents)) {
       for (const component of metaComponents) {
         if (component && typeof component === "object") {
-          components.push({ ...(component as Record<string, unknown>), route });
+          const record = publicSymbolRecord(component as Record<string, unknown>, route);
+          components.push(record);
+          const name = typeof record.name === "string" ? record.name : undefined;
+          if (name) {
+            fromPages.components?.push({
+              id: typeof record.id === "string" ? record.id : `${route}#${name}`,
+              name,
+              route,
+              packageName: typeof record.packageName === "string" ? record.packageName : undefined,
+              importFrom:
+                typeof (component as { importFrom?: unknown }).importFrom === "string"
+                  ? String((component as { importFrom?: unknown }).importFrom)
+                  : undefined,
+              props: Array.isArray((component as { props?: unknown }).props)
+                ? (component as { props: CatalogComponent["props"] }).props
+                : [],
+              examples: [],
+            });
+          }
         }
       }
     }
@@ -387,29 +444,25 @@ export function generateContextIndex(
     locales: config.i18n
       ? config.i18n.locales.map(({ key, label, lang, link }) => ({ key, label, lang, link }))
       : [],
+    catalog: mergeCatalog([fromPages, ...contributions], visible),
   };
 }
 
-export function pageMarkdownForCopy(page: PageView): string | undefined {
-  if (page.kind !== "markdown" || !page.markdown) return undefined;
-  const title = page.title?.trim();
-  const body = page.markdown.trim();
-  if (title && !body.startsWith("# ")) {
-    return `# ${title}\n\n${body}`;
+export async function collectPluginCatalog(
+  config: ResolvedConfig,
+): Promise<AiCatalogContribution[]> {
+  const context: PluginContext = {
+    ...createPluginContext(config),
+    command: "build",
+    mode: "production",
+  };
+  const contributions: AiCatalogContribution[] = [];
+  for (const plugin of config.plugins ?? []) {
+    if (!plugin.collectAiCatalog) continue;
+    const next = await plugin.collectAiCatalog(context);
+    if (next) contributions.push(next);
   }
-  return body;
-}
-
-export function serializablePageForClient(page: PageView, includeMarkdown: boolean): unknown {
-  if (page.kind === "markdown") {
-    if (!includeMarkdown && page.markdown !== undefined) {
-      const { markdown: _markdown, ...rest } = page;
-      return rest;
-    }
-    return page;
-  }
-  const { Component: _Component, ...rest } = page;
-  return rest;
+  return contributions;
 }
 
 export async function writeAiExports(
@@ -470,13 +523,59 @@ export async function writeAiExports(
   }
 
   if (ai.contextIndex) {
-    const context = `${JSON.stringify(generateContextIndex(config, entries), null, 2)}\n`;
+    const contributions = await collectPluginCatalog(config);
+    const index = generateContextIndex(config, entries, contributions);
+    const context = `${JSON.stringify(index, null, 2)}\n`;
     const contextPath = path.join(result.outDir, "api", "context.json");
     await fs.mkdir(path.dirname(contextPath), { recursive: true });
     await fs.writeFile(contextPath, context, "utf8");
     claimManagedOutput(config, "api/context.json", context, "ai");
+    for (const symbol of index.catalog.symbols)
+      await writeCatalogDetail(config, result.outDir, symbol);
+    for (const component of index.catalog.components) {
+      await writeCatalogDetail(config, result.outDir, component);
+      if (component.detailUrl) {
+        const markdownPath = component.detailUrl.replace(/\.json$/, ".md");
+        const markdown = componentCatalogMarkdown(component);
+        await fs.mkdir(path.dirname(path.join(result.outDir, markdownPath)), { recursive: true });
+        await fs.writeFile(path.join(result.outDir, markdownPath), markdown, "utf8");
+        claimManagedOutput(config, markdownPath, markdown, "ai");
+      }
+    }
     logger.info("wrote api/context.json", { timestamp: true });
   }
+
+  if (typeof ai.aiJson === "string") {
+    try {
+      const docs = assertRelativeDocsPath(ai.aiJson || undefined, config.site.base);
+      const written = await writeProjectAiJson(
+        config.root,
+        createDocsAiJson(config.site.title, docs),
+      );
+      if (written.status === "conflict" || written.status === "invalid") {
+        logger.warn(`preactpress: ${written.message}`, { timestamp: true });
+      } else if (written.status === "written") {
+        logger.info("wrote ai.json", { timestamp: true });
+      }
+    } catch (error) {
+      logger.warn(`preactpress: ${error instanceof Error ? error.message : String(error)}`, {
+        timestamp: true,
+      });
+    }
+  }
+}
+
+async function writeCatalogDetail(
+  config: ResolvedConfig,
+  outDir: string,
+  item: CatalogSymbol | CatalogComponent,
+): Promise<void> {
+  if (!item.detailUrl) return;
+  const body = `${JSON.stringify(item, null, 2)}\n`;
+  const target = path.join(outDir, item.detailUrl);
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.writeFile(target, body, "utf8");
+  claimManagedOutput(config, item.detailUrl, body, "ai");
 }
 
 async function writeManagedExport(
