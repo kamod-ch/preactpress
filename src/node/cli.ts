@@ -39,6 +39,9 @@ function printUsage(): void {
       "            Existing files abort the command unless --force or --merge is set",
       "            A terminal outside CI asks for the directory, starter, and package manager",
       "  doctor    Read-only project diagnosis (runtime, dependencies, paths, URLs)",
+      "  ai        Generate, validate, inspect, or audit AI exports",
+      "  mcp       Serve a local documentation MCP server (optional package)",
+      "  skills    Generate agent skills from the component catalog (optional package)",
       "  migrate   Migrate from another docs framework (vitepress, …)",
       `            Templates: ${INIT_TEMPLATES.join(", ")}`,
       "",
@@ -97,6 +100,13 @@ function logError(message: string, err?: unknown): void {
 }
 
 async function main(): Promise<void> {
+  if (first === "ai" || first === "mcp" || first === "skills") {
+    const { runAgentCommand } = await import("./agentCommands.js");
+    const code = await runAgentCommand(first, argv);
+    if (code !== 0) process.exitCode = code;
+    return;
+  }
+
   if (wantsHelp) {
     printUsage();
     return;

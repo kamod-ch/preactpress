@@ -87,6 +87,23 @@ export interface PreactPressPlugin {
     context: PluginContext & { route: string },
   ): PageData | void | Promise<PageData | void>;
 
+  /**
+   * Static markdown for an MDX component. Return text to replace the component.
+   * Returning nothing falls back to built-in Playground, Mermaid, and ComponentReference text,
+   * then to the component's children. The hook must not evaluate JavaScript.
+   */
+  renderAiComponent?(
+    input: import("./mdxToMarkdown.js").AiComponentTextInput,
+  ): string | undefined | void | Promise<string | undefined | void>;
+
+  /** Public symbols and components to merge into `api/context.json`. */
+  collectAiCatalog?(
+    context: PluginContext,
+  ):
+    | import("./aiCatalog.js").AiCatalogContribution
+    | void
+    | Promise<import("./aiCatalog.js").AiCatalogContribution | void>;
+
   extendHead?(
     page: PageData,
     context: PluginContext & { route: string },

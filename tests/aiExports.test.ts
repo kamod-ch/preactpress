@@ -10,9 +10,11 @@ import {
   generateLlmsFullTxt,
   generateLlmsTxt,
   markdownOutPath,
+  writeAiExports,
 } from "../src/node/aiExports.js";
 import { splitDocumentationBlocks } from "../src/node/aiBundles.js";
 import { resolveConfigForBuild } from "../src/node/config.js";
+import type { Logger } from "vite";
 import type { PageView } from "../src/client/types.js";
 
 function markdownPage(
@@ -261,5 +263,143 @@ describe("aiExports", () => {
     expect(index.pages[0]?.route).toBe("/guide");
     expect(index.symbols).toEqual([{ name: "foo", route: "/guide" }]);
     expect(index.locales).toHaveLength(1);
+    expect(index.catalog.version).toBe(1);
+  });
+
+  it("keeps public symbol fields and quotes special characters", () => {
+    const config = {
+      site: {
+        title: "Demo",
+        description: "Demo",
+        base: "/",
+        lang: "en",
+        url: "https://example.com",
+      },
+      themeConfig: {},
+      versions: {
+        enabled: false,
+        versions: [],
+        defaultVersionKey: "latest",
+        currentDir: ".",
+        labels: { switcher: "Version" },
+      },
+      ai: {
+        llmsTxt: true,
+        llmsFullTxt: true,
+        copyMarkdown: true,
+        contextIndex: true,
+        pageMarkdown: true,
+        exclude: ["/404", "/secret/**"],
+        maxBundleBytes: 1_500_000,
+        chunks: false,
+        aiJson: false,
+        audit: {},
+      },
+    } as Awaited<ReturnType<typeof resolveConfigForBuild>>;
+    const page = markdownPage("Title: special", "# Title: special\n\nBody", {
+      symbols: [{ name: "foo", secret: "sk-live" }],
+    });
+    const hidden = markdownPage("Hidden", "# Hidden");
+    const entries = collectAiPages(
+      [
+        { route: "/guide", page },
+        { route: "/secret/page", page: hidden },
+      ],
+      config.ai === false ? [] : config.ai.exclude,
+    );
+    const index = generateContextIndex(config, entries);
+    expect(JSON.stringify(index)).not.toContain("sk-live");
+    expect(index.symbols).toEqual([{ name: "foo", route: "/guide" }]);
+    const full = generateLlmsFullTxt(config, entries);
+    expect(full).toContain('title: "Title: special"');
+    expect(full).not.toContain("sk-live");
+    expect(full.match(/^# Title: special/gm)?.length).toBe(1);
+    const empty = generateLlmsFullTxt(config, [
+      { route: "/blank", page: markdownPage("Kept", "   ") },
+    ]);
+    expect(empty).toContain("# Kept");
+    expect(empty.trim().length).toBeGreaterThan(0);
+  });
+
+  it("writes a changed prop default into every catalog export", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "preactpress-ai-prop-"));
+    try {
+      const outDir = path.join(root, "dist");
+      await fs.mkdir(outDir, { recursive: true });
+      const component = (defaultValue: string) => ({
+        id: "ui#Button",
+        name: "Button",
+        packageName: "ui",
+        route: "/components/button",
+        props: [{ name: "variant", defaultValue }],
+        examples: [{ id: "basic", source: "export const demo = true;" }],
+      });
+      const config = {
+        root,
+        outDir,
+        site: {
+          title: "Demo",
+          description: "Demo",
+          base: "/",
+          lang: "en",
+          url: "https://example.com",
+        },
+        themeConfig: {},
+        versions: {
+          enabled: false,
+          versions: [],
+          defaultVersionKey: "latest",
+          currentDir: ".",
+          labels: { switcher: "Version" },
+        },
+        plugins: [
+          {
+            name: "fixture",
+            collectAiCatalog: () => ({ components: [component("outline")] }),
+          },
+        ],
+        ai: {
+          llmsTxt: false,
+          llmsFullTxt: false,
+          copyMarkdown: false,
+          contextIndex: true,
+          pageMarkdown: true,
+          exclude: [],
+          maxBundleBytes: 1_500_000,
+          chunks: false,
+          aiJson: false,
+          audit: {},
+        },
+      } as Awaited<ReturnType<typeof resolveConfigForBuild>>;
+      await writeAiExports(
+        config,
+        {
+          routes: ["/components/button"],
+          outDir,
+          pages: [
+            {
+              route: "/components/button",
+              page: markdownPage("Button", "# Button\n\nprop-variant"),
+            },
+          ],
+        },
+        { info() {}, warn() {} } as unknown as Logger,
+      );
+      const context = await fs.readFile(path.join(outDir, "api", "context.json"), "utf8");
+      const detail = await fs.readFile(
+        path.join(outDir, "api", "catalog", "ui-button.json"),
+        "utf8",
+      );
+      const markdown = await fs.readFile(
+        path.join(outDir, "api", "catalog", "ui-button.md"),
+        "utf8",
+      );
+      expect(context).toContain('"defaultValue": "outline"');
+      expect(detail).toContain('"defaultValue": "outline"');
+      expect(markdown).toContain("outline");
+      expect(context).not.toContain("generatedAt");
+    } finally {
+      await fs.rm(root, { recursive: true, force: true });
+    }
   });
 });

@@ -161,6 +161,41 @@ export function componentExplorerPlugin(options: ComponentExplorerOptions = {}):
         });
       });
     },
+
+    collectAiCatalog() {
+      if (!exchange) return undefined;
+      return {
+        components: exchange.entries.map((entry) => ({
+          id: entry.id,
+          name: entry.identity.exportName,
+          packageName: entry.identity.packageName,
+          language: "typescript",
+          route: `/components/${entry.identity.exportName.toLowerCase()}`,
+          props: entry.props.map((prop) => ({
+            name: prop.name,
+            type: prop.type,
+            required: prop.required,
+            defaultValue: prop.defaultValue,
+            description: prop.description,
+            deprecated: Boolean(prop.deprecated),
+          })),
+          examples: entry.examples.map((example) => ({
+            id: example.id,
+            source: example.code,
+          })),
+          variants: entry.variants,
+          incomplete: entry.incomplete,
+        })),
+        tokens: (design?.tokens ?? []).map((token) => ({
+          id: token.id,
+          mode: token.mode,
+          value: token.value,
+          cssVariable: design?.cssNames?.[token.id],
+          chain: token.path ? [token.path] : [],
+          source: token.source,
+        })),
+      };
+    },
   };
 }
 

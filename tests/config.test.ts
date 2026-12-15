@@ -274,6 +274,8 @@ export default defineConfig(async () => ({
       exclude: ["/404", "/tags/**"],
       maxBundleBytes: 1_500_000,
       chunks: false,
+      aiJson: false,
+      audit: {},
     });
     expect(config.redirects.rules).toEqual([
       {

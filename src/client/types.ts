@@ -34,6 +34,8 @@ export interface HtmlPageView extends BasePageView {
 export interface MdxPageView extends BasePageView {
   kind: "mdx";
   Component: ComponentType<{ components?: Record<string, ComponentType<Record<string, unknown>>> }>;
+  /** Plain markdown export. Omitted from the client bundle unless copy markdown is enabled. */
+  markdown?: string;
 }
 
 export type PageView = HtmlPageView | MdxPageView;

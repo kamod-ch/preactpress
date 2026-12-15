@@ -335,6 +335,14 @@ function validateAi(value: AiExportsConfig | false | undefined): void {
       "ai.maxBundleBytes",
     );
   }
+  if (
+    value.aiJson !== undefined &&
+    typeof value.aiJson !== "boolean" &&
+    typeof value.aiJson !== "string"
+  ) {
+    assertConfig(false, "expected a boolean or relative path", "ai.aiJson");
+  }
+  if (value.audit !== undefined) validateRecord(value.audit, "ai.audit");
 }
 
 function validateRedirectEntry(rule: RedirectEntry, index: number): void {

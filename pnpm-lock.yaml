@@ -184,6 +184,9 @@ importers:
       '@docsearch/js':
         specifier: ^5.2.0
         version: 5.2.0
+      '@mdx-js/mdx':
+        specifier: ^3.1.1
+        version: 3.1.1(supports-color@7.2.0)
       '@mdx-js/rollup':
         specifier: ^3.1.1
         version: 3.1.1(rollup@4.70.2)(supports-color@7.2.0)
@@ -370,6 +373,21 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
 
+  packages/plugin-mcp:
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
   packages/plugin-mermaid:
     dependencies:
       mermaid:
@@ -428,6 +446,21 @@ importers:
       preact:
         specifier: ^11.2.0
         version: 11.3.0(preact-render-to-string@6.8.4)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
+  packages/plugin-skills:
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

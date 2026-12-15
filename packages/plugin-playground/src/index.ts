@@ -42,6 +42,11 @@ export function playgroundPlugin(options: PlaygroundPluginOptions = {}): PreactP
         },
       };
     },
+    renderAiComponent(input) {
+      if (input.name !== "Playground") return undefined;
+      if (!input.attributes.code) return "Playground example is missing.";
+      return ["```tsx", input.attributes.code.replace(/\n$/, ""), "```"].join("\n");
+    },
   };
 }
 

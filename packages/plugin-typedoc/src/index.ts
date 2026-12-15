@@ -85,6 +85,32 @@ export function typedocPlugin(options: TypedocPluginOptions): PreactPressPlugin 
         { timestamp: true },
       );
     },
+
+    async collectAiCatalog(context) {
+      const result = await runGeneration(
+        context.root,
+        context.config.srcDir,
+        context.config.cacheDir,
+        context.config.configDir,
+      );
+      return {
+        symbols: Object.values(result.manifest.symbols)
+          .filter((symbol) => !symbol.flags?.isPrivate && !symbol.flags?.isProtected)
+          .map((symbol) => ({
+            id: `typedoc#${symbol.qualifiedName}`,
+            name: symbol.name,
+            kind: symbol.kind,
+            packageName: "typedoc",
+            language: "typescript",
+            signature: symbol.signatures?.[0]
+              ? `${symbol.signatures[0].name}(${symbol.signatures[0].parameters.map((parameter) => parameter.name).join(", ")})`
+              : symbol.name,
+            route: symbol.route,
+            anchor: symbol.slug,
+            deprecated: Boolean(symbol.deprecated),
+          })),
+      };
+    },
   };
 }
 
