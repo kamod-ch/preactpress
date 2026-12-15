@@ -323,6 +323,8 @@ export default createContentLoader<ArticlePost[]>(["posts/*.md"], {
 
 Loader output is exposed on `page.meta.contentData` for the matching route.
 
+Local search loads `preactpress-search.json` when the field is focused, opened with Ctrl or Cmd+K, or when the first character is typed. Disabled search and Algolia-only mode do not request that file. Repeated opens share one request per base and search scope. A network error stays on screen with a retry action and does not loop. `search: { provider: "local", split: true }` writes a version 1 manifest and one shard per locale, version, and workspace. Clients still accept the previous JSON array. Ranking 10,000 pages with headings and props took about 39ms on Node.js 24, so the default stays on the main thread and does not load a worker. `worker: true` moves ranking into a worker for large indexes and uses the same order on the main thread when the worker is unavailable.
+
 ### Local search typo fallback
 
 Local search keeps exact and substring matches first. Only when there are no regular

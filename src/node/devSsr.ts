@@ -5,13 +5,13 @@ import type { ViteDevServer } from "vite";
 import { routeFromPathname } from "../shared/route.js";
 import { collectDevStylesheetHrefs } from "./devCss.js";
 import { injectDevPageDocument } from "./html.js";
-import { applyTransformHtml, applyTransformPageData } from "./hooks.js";
+import { applyTransformHtml } from "./hooks.js";
 import { PACKAGE_ROOT } from "./packageRoot.js";
 import type { SiteConfig } from "./siteConfig.js";
 import type { PageView } from "../client/types.js";
 import { serializablePageForClient } from "../shared/aiMarkdown.js";
 import type { ContentFile } from "./content.js";
-import { hydrateRoutePage } from "./pageHydration.js";
+import { DEV_PAGE_PIPELINE, prepareRoutePage } from "./pageHydration.js";
 
 function ssrEntry(): string {
   return path.join(PACKAGE_ROOT, "src/client/entry-ssr.tsx");
@@ -32,6 +32,7 @@ export function createDevSsrMiddleware(
   server: ViteDevServer,
   getRouteFile: (route: string) => ContentFile | undefined,
   getRoutes: () => string[],
+  getPipeline: () => { command: "serve" | "build"; mode: string } = () => DEV_PAGE_PIPELINE,
 ) {
   const indexPath = path.join(site.srcDir, "index.html");
   const ssrId = ssrEntry();
@@ -65,11 +66,13 @@ export function createDevSsrMiddleware(
         const mod = (await server.ssrLoadModule(ssrId)) as {
           resolveRoutePage: (routePath: string) => PageView;
         };
-        const resolved = mod.resolveRoutePage(route);
-        const page = await applyTransformPageData(
+        const page = await prepareRoutePage(
           site,
           route,
-          await hydrateRoutePage(site, route, resolved, getRouteFile(route), getRoutes()),
+          mod.resolveRoutePage(route),
+          getRouteFile(route),
+          getRoutes(),
+          getPipeline(),
         );
         const payload =
           page.kind === "markdown"
@@ -113,11 +116,13 @@ export function createDevSsrMiddleware(
           page: PageView;
         };
       };
-      const resolved = mod.resolveRoutePage(route);
-      const page = await applyTransformPageData(
+      const page = await prepareRoutePage(
         site,
         route,
-        await hydrateRoutePage(site, route, resolved, getRouteFile(route), getRoutes()),
+        mod.resolveRoutePage(route),
+        getRouteFile(route),
+        getRoutes(),
+        getPipeline(),
       );
       const {
         body,

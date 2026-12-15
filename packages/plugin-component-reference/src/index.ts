@@ -41,9 +41,11 @@ export function componentReferencePlugin(
 ): PreactPressPlugin {
   let manifestPromise: Promise<ComponentManifest> | undefined;
   let manifestRef: ComponentManifest | undefined;
+  let loadedRoot: string | undefined;
 
   const loadManifest = async (root: string, configDir: string) => {
-    if (!manifestPromise) {
+    if (!manifestPromise || loadedRoot !== root) {
+      loadedRoot = root;
       manifestPromise = (async () => {
         const apiPath = options.useTypedocManifest
           ? (options.typedocManifestPath ?? (await defaultApiManifestPath(configDir)))
@@ -69,8 +71,8 @@ export function componentReferencePlugin(
     name: "preactpress:component-reference",
     enforce: "pre",
 
-    async config(config) {
-      const root = process.cwd();
+    async config(config, env) {
+      const root = env?.root ?? process.cwd();
       const configDir = path.resolve(root, ".preactpress");
       const manifest = await loadManifest(root, configDir);
       const vitePlugin = componentManifestVirtualPlugin(manifest);
@@ -109,7 +111,7 @@ export function componentReferencePlugin(
       return replaced;
     },
 
-    transformPageData(page, ctx) {
+    transformPageData(page, _ctx) {
       if (!manifestRef || page.kind !== "markdown") return page;
       if (!page.html.includes("pp-component-reference")) return page;
 

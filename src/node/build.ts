@@ -9,7 +9,7 @@ import { absoluteFileUrl, absoluteUrl, escapeHtml, pageHtml } from "./html.js";
 import { PACKAGE_ROOT } from "./packageRoot.js";
 import { preactPressMdxPlugin } from "./mdx.js";
 import { scanAllContentFiles } from "./content.js";
-import { hydrateRoutePage } from "./pageHydration.js";
+import { BUILD_PAGE_PIPELINE, prepareRoutePage } from "./pageHydration.js";
 import { listMarkdownRoutes, preactPressPlugin } from "./plugin.js";
 import { resolvePreactEsm } from "./resolveDeps.js";
 import { copyFavicons } from "./favicon.js";
@@ -34,7 +34,7 @@ import {
 } from "../shared/version.js";
 import { workspaceFromRoute } from "../shared/workspace.js";
 import { serializablePageForClient } from "../shared/aiMarkdown.js";
-import { applyTransformHtml, applyTransformPageData, invokeBuildEnd } from "./hooks.js";
+import { applyTransformHtml, invokeBuildEnd } from "./hooks.js";
 import { invokePluginsBuildStart } from "./pluginRuntime.js";
 import { writeRedirectOutputs } from "./redirectOutputs.js";
 import { redirectFromRoutes } from "./redirects.js";
@@ -250,8 +250,14 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
   const previousCache = await readBuildCache(site.cacheDir);
   const nextCache: BuildCache = { routes: {} };
   const renderedPages = await mapConcurrent(routes, 12, async (route) => {
-    let page = await applyTransformPageData(site, route, mod.resolveRoutePage(route));
-    page = await hydrateRoutePage(site, route, page, routeToFile.get(route), routes);
+    const page = await prepareRoutePage(
+      site,
+      route,
+      mod.resolveRoutePage(route),
+      routeToFile.get(route),
+      routes,
+      BUILD_PAGE_PIPELINE,
+    );
     const result = mod.renderFromPage(route, page);
     const html = await applyTransformHtml(
       site,
@@ -287,10 +293,13 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
   });
 
   const notFoundBase = mod.resolveRoutePage("/404");
-  const notFoundPage = await applyTransformPageData(
+  const notFoundPage = await prepareRoutePage(
     site,
     "/404",
-    await hydrateRoutePage(site, "/404", notFoundBase, routeToFile.get("/404"), routes),
+    notFoundBase,
+    routeToFile.get("/404"),
+    routes,
+    BUILD_PAGE_PIPELINE,
   );
   const notFound = mod.renderFromPage("/404", notFoundPage);
   await writeRouteArtifacts({
@@ -511,17 +520,71 @@ async function writeSearchIndex(
 ): Promise<void> {
   const entries = pages
     .filter(({ route }) => !excludedRoutes.has(route))
-    .map(({ route, page }) => ({
-      route,
-      locale: localeFromRoute(route, site.i18n)?.key,
-      version: versionFromRoute(route, site.versions, site.i18n)?.value,
-      workspace: workspaceFromRoute(route, site.workspaces, site.i18n, site.versions)?.id,
-      title: page.title,
-      description: page.description,
-      excerpt: page.kind === "markdown" ? excerptFromHtml(page.html) : page.description,
-      tags: page.tags ?? [],
-    }));
-  const searchIndex = JSON.stringify(entries);
-  claimManagedOutput(site, "preactpress-search.json", searchIndex, "search");
-  await fs.writeFile(path.join(site.outDir, "preactpress-search.json"), searchIndex, "utf8");
+    .map(({ route, page }) => {
+      const seen = new Set<string>();
+      const sections = (page.headings ?? []).flatMap((heading) => {
+        if (heading.level < 2 || heading.level > 3 || !heading.id || seen.has(heading.id)) {
+          return [];
+        }
+        seen.add(heading.id);
+        return [{ id: heading.id, text: heading.text, context: page.title }];
+      });
+      return {
+        route,
+        locale: localeFromRoute(route, site.i18n)?.key,
+        version: versionFromRoute(route, site.versions, site.i18n)?.value,
+        workspace: workspaceFromRoute(route, site.workspaces, site.i18n, site.versions)?.id,
+        title: page.title,
+        description: page.description,
+        excerpt: page.kind === "markdown" ? excerptFromHtml(page.html) : page.description,
+        tags: page.tags ?? [],
+        sections,
+      };
+    });
+  const search = site.themeConfig.search;
+  const split = typeof search === "object" && search.provider === "local" && search.split === true;
+  if (!split) {
+    const searchIndex = JSON.stringify(entries);
+    claimManagedOutput(site, "preactpress-search.json", searchIndex, "search");
+    await fs.writeFile(path.join(site.outDir, "preactpress-search.json"), searchIndex, "utf8");
+    return;
+  }
+
+  const groups = new Map<string, typeof entries>();
+  for (const entry of entries) {
+    const key = `${entry.locale ?? ""}\u0000${entry.version ?? ""}\u0000${entry.workspace ?? ""}`;
+    const group = groups.get(key) ?? [];
+    group.push(entry);
+    groups.set(key, group);
+  }
+  const shards = [...groups.entries()].map(([key, group]) => {
+    const [locale, version, workspace] = key.split("\u0000");
+    const file = `preactpress-search/${[locale || "root", version || "current", workspace || "site"]
+      .map((part) => part.replace(/[^a-zA-Z0-9._-]/g, "_"))
+      .join("--")}.json`;
+    return {
+      locale: locale || undefined,
+      version: version || undefined,
+      workspace: workspace || undefined,
+      file,
+      group,
+    };
+  });
+  await fs.mkdir(path.join(site.outDir, "preactpress-search"), { recursive: true });
+  for (const shard of shards) {
+    const body = JSON.stringify(shard.group);
+    claimManagedOutput(site, shard.file, body, "search");
+    await fs.writeFile(path.join(site.outDir, shard.file), body, "utf8");
+  }
+  const manifest = JSON.stringify({
+    version: 1,
+    shards: shards.map(({ locale, version, workspace, file }) => ({
+      locale,
+      version,
+      workspace,
+      file,
+    })),
+  });
+  claimManagedOutput(site, "preactpress-search.json", manifest, "search");
+  await fs.writeFile(path.join(site.outDir, "preactpress-search.json"), manifest, "utf8");
 }

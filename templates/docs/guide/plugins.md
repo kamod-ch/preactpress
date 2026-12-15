@@ -124,10 +124,10 @@ export function titleSuffixPlugin(suffix: string): PreactPressPlugin {
 
 Duplicate plugin names are rejected during config validation.
 
-Hook failures throw `PluginError` with the plugin name and hook id, for example:
+Hook failures throw `PluginError` with the plugin name, hook id, and route when the hook has one, for example:
 
 ```text
-preactpress plugin "title-suffix": transformPageData failed: ...
+preactpress plugin "title-suffix": transformPageData failed for /guide: ...
 ```
 
 ## Testing plugins

@@ -1,5 +1,4 @@
 import type { FunctionalComponent } from "preact";
-import type { LayoutProps } from "../types.js";
 import type { ResolvedVersion } from "../../node/siteConfig.js";
 import { withBase } from "../theme-utils.js";
 

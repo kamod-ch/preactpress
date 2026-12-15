@@ -6,7 +6,6 @@ import {
   DEFAULT_OUT_DIR,
   DEFAULT_SITE,
   DEFAULT_SRC_DIR,
-  EMPTY_RESOLVED_VERSIONS,
   resolveAiExportsConfig,
   resolveApiDocsConfig,
   resolveBuildConfig,
@@ -22,7 +21,7 @@ import { resolveLocales } from "../shared/locale.js";
 import { resolvePageReadyConfig } from "../shared/pageReady.js";
 import { resolveSiteAddress } from "../shared/url.js";
 import { DEFAULT_THEME_LAYOUT } from "./packageRoot.js";
-import type { ResolvedConfig, ThemeConfig, UserConfig } from "./siteConfig.js";
+import type { ResolvedConfig, UserConfig } from "./siteConfig.js";
 import { resolveRegisteredPlugins } from "./pluginRuntime.js";
 import { validateUserConfig } from "./validateUserConfig.js";
 

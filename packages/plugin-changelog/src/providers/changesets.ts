@@ -1,7 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { RawChangelogRelease } from "../types/index.js";
-import type { ChangelogProvider, ProviderContext } from "./types.js";
+import type { ChangelogProvider } from "./types.js";
 
 async function listChangesetFiles(dir: string): Promise<string[]> {
   try {

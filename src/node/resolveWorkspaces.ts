@@ -10,7 +10,6 @@ import type {
   WorkspacesConfig,
 } from "./siteConfig.js";
 import { DEFAULT_WORKSPACE_LABELS, workspacePrefixForId } from "../shared/workspace.js";
-import { normalizeRoute } from "../shared/route.js";
 import { readPackageJsonMeta, repositoryUrlFromMeta } from "./readPackageJson.js";
 import { detectWorkspacePackages, type DetectedPackage } from "./detectWorkspacePackages.js";
 

@@ -13,6 +13,7 @@ export interface InitResult {
 export const INIT_TEMPLATES = [
   "default",
   "docs",
+  "guide",
   "magazine",
   "hono",
   "blog",
@@ -53,6 +54,7 @@ const SKIP_TEMPLATE_ENTRIES = new Set(["dist", "node_modules", "pnpm-lock.yaml"]
 const TEMPLATE_DIRS: Record<InitTemplateName, string> = {
   default: path.join("templates", "default"),
   docs: path.join("templates", "docs"),
+  guide: path.join("templates", "guide"),
   magazine: path.join("templates", "magazine"),
   hono: path.join("templates", "hono"),
   blog: path.join("templates", "blog"),

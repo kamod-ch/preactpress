@@ -35,7 +35,7 @@ export function playgroundPlugin(options: PlaygroundPluginOptions = {}): PreactP
         ],
       ];
     },
-    config(config) {
+    config(_config) {
       return {
         vite: {
           plugins: [playgroundMdxAutoImportPlugin()],

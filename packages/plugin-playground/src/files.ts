@@ -36,7 +36,7 @@ export function mergeDependencies(
 ): PlaygroundDependencies {
   return {
     ...defaults,
-    ...(user ?? {}),
+    ...user,
   };
 }
 

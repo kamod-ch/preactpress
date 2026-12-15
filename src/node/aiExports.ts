@@ -16,13 +16,7 @@ import {
   splitDocumentationBlocks,
 } from "./aiBundles.js";
 import type { BuildResult } from "./pluginTypes.js";
-import type {
-  NavItem,
-  ResolvedAiExportsConfig,
-  ResolvedConfig,
-  ResolvedI18n,
-  ResolvedVersions,
-} from "./siteConfig.js";
+import type { NavItem, ResolvedConfig, ResolvedI18n, ResolvedVersions } from "./siteConfig.js";
 
 export interface AiPageEntry {
   route: string;
@@ -78,8 +72,8 @@ export function collectAiPages(
 function orderedRoutes(
   entries: AiPageEntry[],
   themeConfig: { nav?: NavItem[]; sidebar?: SidebarConfig },
-  i18n?: ResolvedI18n,
-  versions?: ResolvedVersions,
+  _i18n?: ResolvedI18n,
+  _versions?: ResolvedVersions,
 ): string[] {
   const routeSet = new Set(entries.map((entry) => entry.route));
   const preferred: string[] = [];
@@ -108,8 +102,8 @@ function orderedRoutes(
 
 function sidebarSections(
   themeConfig: { sidebar?: SidebarConfig },
-  i18n?: ResolvedI18n,
-  versions?: ResolvedVersions,
+  _i18n?: ResolvedI18n,
+  _versions?: ResolvedVersions,
 ): Array<{ title: string; routes: string[] }> {
   const sidebar = themeConfig.sidebar;
   if (!sidebar) return [];

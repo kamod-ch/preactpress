@@ -4,6 +4,10 @@ export type SearchProvider = "local" | "algolia";
 
 export interface LocalSearchConfig {
   provider: "local";
+  /** Write a versioned shard manifest instead of one combined index. */
+  split?: boolean;
+  /** Rank hits in a worker. The default stays on the main thread. */
+  worker?: boolean;
 }
 
 export interface AlgoliaSearchOptions {
