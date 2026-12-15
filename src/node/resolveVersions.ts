@@ -11,7 +11,6 @@ import type {
   VersionsConfig,
 } from "./siteConfig.js";
 import { DEFAULT_VERSION_LABELS, versionPrefixForValue } from "../shared/version.js";
-import { normalizeRoute } from "../shared/route.js";
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -19,10 +18,6 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 export function isStructuredVersionsConfig(value: unknown): value is VersionsConfig {
   return isPlainObject(value) && Array.isArray(value.items);
-}
-
-function legacyPrefixForKey(key: string): string {
-  return key === "latest" ? "" : normalizeRoute(`/${key}`);
 }
 
 function normalizeVersionItems(input: UserVersionsConfig | undefined): {

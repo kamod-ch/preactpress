@@ -12,7 +12,6 @@ import {
   composeVersionRoute,
   localizedRouteForVersion,
   routePathKey,
-  versionFromRoute,
 } from "../src/shared/version.js";
 import { localeFromRoute } from "../src/shared/locale.js";
 

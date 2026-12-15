@@ -5,6 +5,41 @@ import { localeFromRoute } from "../shared/locale.js";
 import { resolvePageTags } from "../shared/tags.js";
 import { pageImageFromMeta, pageTypeFromMeta } from "../shared/pageMeta.js";
 import type { ContentFile } from "./content.js";
+import { applyTransformPageData } from "./hooks.js";
+
+export interface PagePipelineContext {
+  command: "serve" | "build";
+  mode: string;
+}
+
+export const BUILD_PAGE_PIPELINE: PagePipelineContext = {
+  command: "build",
+  mode: "production",
+};
+
+export const DEV_PAGE_PIPELINE: PagePipelineContext = {
+  command: "serve",
+  mode: "development",
+};
+
+/** Copy page data so plugin hooks cannot mutate the shared virtual-module object. */
+export function clonePageView(page: PageView): PageView {
+  const shared = {
+    title: page.title,
+    description: page.description,
+    tags: page.tags ? [...page.tags] : undefined,
+    image: page.image,
+    pageType: page.pageType,
+    meta: { ...page.meta },
+    headings: page.headings.map((heading) => ({ ...heading })),
+    relativePath: page.relativePath,
+    lastUpdated: page.lastUpdated,
+  };
+  if (page.kind === "markdown") {
+    return { ...shared, kind: "markdown", html: page.html, markdown: page.markdown };
+  }
+  return { ...shared, kind: "mdx", Component: page.Component };
+}
 
 /** Render markdown body when the virtual pages module only carries metadata. */
 export async function hydrateRoutePage(
@@ -13,6 +48,7 @@ export async function hydrateRoutePage(
   page: PageView,
   file: ContentFile | undefined,
   routes: string[],
+  context: PagePipelineContext = BUILD_PAGE_PIPELINE,
 ): Promise<PageView> {
   if (page.kind !== "markdown" || page.html) return page;
   if (!file) return page;
@@ -24,6 +60,8 @@ export async function hydrateRoutePage(
     localePrefix: localeFromRoute(route, site.i18n)?.prefix,
     srcDir: site.srcDir,
     site,
+    command: context.command,
+    mode: context.mode,
   });
 
   return {
@@ -40,4 +78,20 @@ export async function hydrateRoutePage(
     relativePath: page.relativePath,
     lastUpdated: page.lastUpdated,
   };
+}
+
+/**
+ * Resolve order for dev and production: copy the page, fill markdown content,
+ * then run transformPageData exactly once.
+ */
+export async function prepareRoutePage(
+  site: SiteConfig,
+  route: string,
+  page: PageView,
+  file: ContentFile | undefined,
+  routes: string[],
+  context: PagePipelineContext,
+): Promise<PageView> {
+  const hydrated = await hydrateRoutePage(site, route, clonePageView(page), file, routes, context);
+  return applyTransformPageData(site, route, hydrated, context);
 }

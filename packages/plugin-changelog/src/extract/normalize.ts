@@ -162,7 +162,7 @@ export function releaseMatchesDocVersion(releaseVersion: string, docVersion: str
   const releaseMm = semverMajorMinor(releaseVersion);
   const docMm = semverMajorMinor(docVersion);
   if (!releaseMm || !docMm) return false;
-  const [rMajor, rMinor] = releaseMm.split(".").map(Number);
+  const [rMajor] = releaseMm.split(".").map(Number);
   const [dMajor] = docMm.split(".").map(Number);
   return rMajor === dMajor;
 }

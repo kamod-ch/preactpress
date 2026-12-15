@@ -1,8 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { RawChangelogRelease } from "../types/index.js";
 import { parseKeepAChangelog } from "../extract/normalize.js";
-import type { ChangelogProvider, ProviderContext } from "./types.js";
+import type { ChangelogProvider } from "./types.js";
 
 export const localChangelogProvider: ChangelogProvider = {
   id: "local",
@@ -18,7 +17,6 @@ export const localChangelogProvider: ChangelogProvider = {
     const abs = path.resolve(context.root, rel);
     const raw = await fs.readFile(abs, "utf8");
     const releases = parseKeepAChangelog(raw);
-    const sourceUrl = path.relative(context.root, abs) || rel;
     return releases.map((release) => ({
       ...release,
       sourceUrl: release.sourceUrl ?? `#${release.version}`,

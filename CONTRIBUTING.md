@@ -32,11 +32,14 @@ Pull requests should pass the same checks as CI (`.github/workflows/ci.yml`). Br
 ```bash
 pnpm exec playwright install --with-deps chromium webkit
 pnpm run test:browser
+pnpm exec playwright test tests/browser/visual.spec.ts --update-snapshots
 pnpm exec playwright test --project=desktop-chromium --project=mobile-chromium
 pnpm exec playwright test --project=webkit-smoke
 ```
 
 Other Node versions skip browser installation in CI.
+
+`pnpm run lint` is oxlint. Warnings do not fail the command. Fix new unused imports in the same change. These existing warnings stay on purpose: fixture props named `asChild` in `packages/plugin-component-reference/fixtures`, the public `playgroundPlugin(options)` parameter, the unused `before` sample in `benchmarks/scripts/run-benchmark.mjs`, and one optional-chaining warning in `tests/collections.test.ts`. Do not add a file-wide lint disable for them.
 
 ## Plugin development
 

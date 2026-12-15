@@ -12,7 +12,6 @@ import {
   CONTENT_EXTENSIONS,
   mdFileToRoute,
   scanAllContentFiles,
-  scanContentFiles,
   type ContentFile,
   type ContentKind,
 } from "./content.js";
@@ -76,6 +75,10 @@ type PluginCatalog = {
 };
 
 export function preactPressPlugin(site: SiteConfig): Plugin {
+  let pipeline: { command: "serve" | "build"; mode: string } = {
+    command: "build",
+    mode: "production",
+  };
   let catalog: PluginCatalog = {
     routeToFile: new Map(),
     dynamicRoutes: new Map(),
@@ -215,6 +218,8 @@ export function preactPressPlugin(site: SiteConfig): Plugin {
         localePrefix: localeFromRoute(route, site.i18n)?.prefix,
         srcDir: site.srcDir,
         site,
+        command: pipeline.command,
+        mode: pipeline.mode,
       });
       const meta = attachPageData(route, {
         ...r.meta,
@@ -311,6 +316,12 @@ export function preactPressPlugin(site: SiteConfig): Plugin {
         html.includes('rel="icon"') || html.includes("rel='icon'") ? tags.slice(1) : tags;
       return html.replace("</head>", `    ${inject.join("\n    ")}\n  </head>`);
     },
+    configResolved(config) {
+      pipeline = {
+        command: config.command === "serve" ? "serve" : "build",
+        mode: config.mode,
+      };
+    },
     async buildStart() {
       await scan();
     },
@@ -321,6 +332,7 @@ export function preactPressPlugin(site: SiteConfig): Plugin {
           server,
           (route) => catalog.routeToFile.get(route),
           () => [...catalog.routeToFile.keys()].sort(),
+          () => pipeline,
         ),
       );
       server.middlewares.use(

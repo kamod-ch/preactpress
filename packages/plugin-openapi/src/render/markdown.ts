@@ -29,7 +29,7 @@ function frontmatter(title: string, description?: string, _tags: string[] = []):
   return `---\n${lines.join("\n")}\n---\n\n`;
 }
 
-function renderParameterTable(params: OpenApiParameter[], route: string): string {
+function renderParameterTable(params: OpenApiParameter[], _route: string): string {
   if (!params.length) return "_None._\n";
   const rows = params.map(
     (param) =>

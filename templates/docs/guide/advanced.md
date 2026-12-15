@@ -19,7 +19,7 @@ export default defineConfig(async () => ({
 ## Build hooks
 
 - `transformHead(ctx)` returns additional head tags.
-- `transformPageData(page, ctx)` changes page data before rendering.
+- `transformPageData(page, ctx)` runs once after the page is resolved and its markdown body is rendered, in both the dev server and the production build. Returned tags, metadata, and HTML are what SSR and the search index use. Returning nothing keeps the prepared page. The hook receives a copy, so mutating it does not change the shared module cache.
 - `transformHtml(html, ctx)` changes the final HTML document.
 - `pageReady` customizes or disables the built-in loading overlay (see [Configuration](/guide/configuration#page-ready-preloader)).
 - `buildEnd(ctx)` runs after production output is complete.

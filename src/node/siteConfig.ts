@@ -34,6 +34,9 @@ export interface ThemeLabels {
   search?: string;
   filterPages?: string;
   searchResults?: string;
+  searchLoading?: string;
+  searchError?: string;
+  searchRetry?: string;
   previous?: string;
   next?: string;
   lastUpdated?: string;

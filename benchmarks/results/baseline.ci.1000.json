@@ -18,25 +18,26 @@
       "devServerStartMs": null,
       "pageUpdateMs": null,
       "peakMemoryMb": 900,
-      "searchIndexBytes": 320000,
+      "searchIndexBytes": 477715,
       "sampleHtmlBytes": 28286,
-      "mainJsBytes": 126079,
+      "mainJsBytes": 601128,
       "mainCssBytes": 58005,
       "totalStaticBytes": 38000000,
       "lighthouse": {
         "sampleHtmlBytes": 28286,
-        "mainJsBytes": 126079,
+        "mainJsBytes": 601128,
         "mainCssBytes": 58005,
         "scriptTags": 2,
         "stylesheetTags": 1,
-        "totalBlockingEstimate": 126079,
+        "totalBlockingEstimate": 601128,
         "note": "Static analysis only — not a full Lighthouse run. Compare same fixture size only."
       }
     }
   ],
   "notes": [
     "CI baseline for 1000-page fixtures on GitHub Actions ubuntu-latest (Node 22).",
-    "Initial seed values — refresh via reviewed commit after a green scheduled 1k run.",
+    "Output-size metrics were refreshed for section-level local search and its loading/error UI.",
+    "Build timing and memory values remain conservative CI seed values until a reviewed scheduled run refreshes them.",
     "Never compare this file against 100-page benchmark output."
   ]
 }

@@ -5,9 +5,11 @@ description: Compare the built-in PreactPress init templates and choose the righ
 
 # Starter templates
 
-PreactPress ships **nine** official starters. Use `preactpress init` (or `pnpm dlx @kamod-ch/preactpress init`) and optionally `--template <name>` to scaffold one.
+PreactPress ships gallery starters plus the init-only `versions` and `monorepo` templates. Use `preactpress init` (or `pnpm dlx @kamod-ch/preactpress init`) and optionally `--template <name>` to scaffold one.
 
 See the [template gallery on the home page](/#templates-title) for screenshots, **Open live demo** links, and copyable commands. Each starter (except the docs site itself) is also published under `/demos/<template>/` on GitHub Pages.
+
+`templates/docs` is the official website and remains the target of `preactpress init --template docs`. New projects that want a short guide should use `--template guide`. That starter has Getting Started, one MDX page, navigation, and local search, and it does not copy this site's analytics, domain, or demo video. To leave a project that was scaffolded from `docs`, create a new directory with `--template guide` and copy your markdown into it.
 
 > Start with documentation, a technical blog, an API reference, SaaS docs, or a complete knowledge base—all powered by PreactPress.
 
@@ -16,6 +18,7 @@ See the [template gallery on the home page](/#templates-title) for screenshots, 
 | Template           | CLI name                      | Theme               | Best for                        | Notable extras                                   |
 | ------------------ | ----------------------------- | ------------------- | ------------------------------- | ------------------------------------------------ |
 | Documentation      | `docs`                        | Default             | Full framework docs (this site) | Guides, examples, EN/DE locales                  |
+| Guide              | `guide`                       | Default             | A new project's short docs      | Getting Started, one MDX page, search            |
 | **Blog**           | `blog`                        | Custom engineering  | Technical blogs and changelogs  | RSS, tags, authors, reading time                 |
 | **Product docs**   | `product-docs`                | Default + branding  | SDK / library documentation     | Install panel, version badge, changelog          |
 | **API reference**  | `api-docs`                    | Custom Protocol     | REST + TypeScript SDK hybrid    | Protocol theme, OpenAPI plugin, ApiSignature MDX |
@@ -28,8 +31,11 @@ See the [template gallery on the home page](/#templates-title) for screenshots, 
 ## Scaffold commands
 
 ```bash
-# Documentation (canonical reference starter)
+# Official documentation site. This command still copies templates/docs.
 pnpm dlx @kamod-ch/preactpress init my-docs --template docs
+
+# Slim guide for a new project
+pnpm dlx @kamod-ch/preactpress init my-guide --template guide
 
 # Technical blog with RSS
 pnpm dlx @kamod-ch/preactpress init my-blog --template blog

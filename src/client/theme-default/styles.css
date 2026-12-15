@@ -513,6 +513,26 @@ body::selection {
   line-height: 1.35;
 }
 
+.pp-search-results a[aria-selected="true"] {
+  background: var(--pp-code-bg, var(--pp-border));
+}
+
+.pp-search-results mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+
+.pp-search button {
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-search-results {
+    scroll-behavior: auto;
+  }
+}
+
 .pp-sidebar-heading {
   font-size: 12px;
   font-weight: 700;

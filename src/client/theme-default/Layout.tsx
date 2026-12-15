@@ -14,6 +14,7 @@ import {
   resolveAlgoliaOptions,
 } from "../../shared/search.js";
 import { useSiteSearch } from "../useSiteSearch.js";
+import { SiteSearch } from "./SiteSearch.js";
 import { classNames, createMdxHeadingComponents, isActive, withBase } from "../theme-utils.js";
 import AlgoliaSearch from "./AlgoliaSearch.js";
 import Features from "./Features.js";
@@ -80,6 +81,10 @@ const Layout: FunctionalComponent<LayoutProps> = ({
     ? resolveAlgoliaOptions(algoliaOptionsFromSearch(themeConfig.search)!, locale?.key)
     : undefined;
   const [query, setQuery] = useState("");
+  const [searchActive, setSearchActive] = useState(false);
+  const desktopSearchRef = useRef<HTMLInputElement>(null);
+  const mobileSearchRef = useRef<HTMLInputElement>(null);
+  const searchReturnRef = useRef<HTMLElement | null>(null);
   const [activeHeading, setActiveHeading] = useState<string | undefined>();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [copyMarkdownState, setCopyMarkdownState] = useState<"idle" | "copied">("idle");
@@ -94,7 +99,18 @@ const Layout: FunctionalComponent<LayoutProps> = ({
   );
   const sidebarItems = activeSidebar.flatMap((group) => flattenSidebarLeafItems(group.items));
   const normalizedQuery = query.trim().toLowerCase();
-  const searchResults = useSiteSearch(site.base, query, locale?.key, version?.value, workspace?.id);
+  const search = useSiteSearch(
+    site.base,
+    query,
+    locale?.key,
+    version?.value,
+    workspace?.id,
+    localSearch && searchActive,
+    typeof themeConfig.search === "object" &&
+      themeConfig.search.provider === "local" &&
+      themeConfig.search.worker === true,
+  );
+  const searchResults = search.hits;
   const switcherItems = versions ? switcherVersions(versions) : [];
   const workspaceItems = workspaces ? switcherWorkspaces(workspaces) : [];
   const visibleSidebar = useMemo(() => {
@@ -195,7 +211,28 @@ const Layout: FunctionalComponent<LayoutProps> = ({
   }, []);
 
   useEffect(() => {
+    if (!localSearch || typeof window === "undefined") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      searchReturnRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setSearchActive(true);
+      const desktop = desktopSearchRef.current;
+      if (desktop && desktop.getClientRects().length > 0) {
+        desktop.focus();
+        return;
+      }
+      setMobileMenuOpen(true);
+      requestAnimationFrame(() => mobileSearchRef.current?.focus());
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [localSearch]);
+
+  useEffect(() => {
     setQuery("");
+    setSearchActive(false);
     setMobileMenuOpen(false);
     setCopyMarkdownState("idle");
   }, [routePath]);
@@ -417,30 +454,18 @@ const Layout: FunctionalComponent<LayoutProps> = ({
               <div class="pp-mobile-docs">
                 <strong>{labels.navigation}</strong>
                 {localSearch ? (
-                  <label class="pp-search">
-                    <span>{labels.search}</span>
-                    <input
-                      type="search"
-                      value={query}
-                      placeholder={labels.filterPages}
-                      onInput={(event) => setQuery((event.currentTarget as HTMLInputElement).value)}
-                    />
-                  </label>
-                ) : null}
-                {localSearch && normalizedQuery && searchResults.length > 0 ? (
-                  <div class="pp-search-results" role="listbox" aria-label={labels.searchResults}>
-                    {searchResults.map((result) => (
-                      <a key={result.route} role="option" href={withBase(site.base, result.route)}>
-                        <span>{result.title ?? result.route}</span>
-                        {result.description || result.excerpt ? (
-                          <small>{result.description ?? result.excerpt}</small>
-                        ) : null}
-                      </a>
-                    ))}
-                  </div>
-                ) : null}
-                {localSearch && normalizedQuery && searchResults.length === 0 ? (
-                  <p role="status">{labels.searchResults}: 0</p>
+                  <SiteSearch
+                    base={site.base}
+                    labels={labels}
+                    query={query}
+                    hits={search.hits}
+                    status={search.status}
+                    onQuery={setQuery}
+                    onActivate={() => setSearchActive(true)}
+                    onRetry={search.retry}
+                    onEscape={() => searchReturnRef.current?.focus()}
+                    inputRef={mobileSearchRef}
+                  />
                 ) : null}
                 <SidebarNav
                   groups={visibleSidebar}
@@ -465,30 +490,18 @@ const Layout: FunctionalComponent<LayoutProps> = ({
             <details class="pp-sidebar-panel" open>
               <summary>{labels.navigation}</summary>
               {localSearch ? (
-                <label class="pp-search">
-                  <span>{labels.search}</span>
-                  <input
-                    type="search"
-                    value={query}
-                    placeholder={labels.filterPages}
-                    onInput={(event) => setQuery((event.currentTarget as HTMLInputElement).value)}
-                  />
-                </label>
-              ) : null}
-              {localSearch && normalizedQuery && searchResults.length > 0 ? (
-                <div class="pp-search-results" role="listbox" aria-label={labels.searchResults}>
-                  {searchResults.map((result) => (
-                    <a key={result.route} role="option" href={withBase(site.base, result.route)}>
-                      <span>{result.title ?? result.route}</span>
-                      {result.description || result.excerpt ? (
-                        <small>{result.description ?? result.excerpt}</small>
-                      ) : null}
-                    </a>
-                  ))}
-                </div>
-              ) : null}
-              {localSearch && normalizedQuery && searchResults.length === 0 ? (
-                <p role="status">{labels.searchResults}: 0</p>
+                <SiteSearch
+                  base={site.base}
+                  labels={labels}
+                  query={query}
+                  hits={search.hits}
+                  status={search.status}
+                  onQuery={setQuery}
+                  onActivate={() => setSearchActive(true)}
+                  onRetry={search.retry}
+                  onEscape={() => searchReturnRef.current?.focus()}
+                  inputRef={desktopSearchRef}
+                />
               ) : null}
               <SidebarNav
                 groups={visibleSidebar}

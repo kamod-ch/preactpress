@@ -46,9 +46,9 @@
   },
   "devDependencies": {
     "@kamod-ch/preactpress": "workspace:*",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^4.1.12"
   },
   "peerDependencies": {
     "@kamod-ch/preactpress": ">=3.3.3"

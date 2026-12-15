@@ -1,7 +1,9 @@
 import path from "node:path";
 import process from "node:process";
+import readline from "node:readline/promises";
 import minimist from "minimist";
 import c from "picocolors";
+import { INIT_TEMPLATES } from "./init.js";
 import { PACKAGE_ROOT } from "./packageRoot.js";
 
 const argv = minimist(process.argv.slice(2));
@@ -35,9 +37,10 @@ function printUsage(): void {
       "  version   Snapshot current docs into versions/<value>",
       "  init      Scaffold .preactpress + starter files in [root] or cwd",
       "            Existing files abort the command unless --force or --merge is set",
+      "            A terminal outside CI asks for the directory, starter, and package manager",
+      "  doctor    Read-only project diagnosis (runtime, dependencies, paths, URLs)",
       "  migrate   Migrate from another docs framework (vitepress, …)",
-      "            Use --template for starters: docs, blog, product-docs, api-docs,",
-      "            saas-docs, knowledge-base, magazine, hono, or versions",
+      `            Templates: ${INIT_TEMPLATES.join(", ")}`,
       "",
       c.dim("In this repo (package root, no site):"),
       "  pnpm run dev           Dev server for the bundled ./templates/default site",
@@ -48,8 +51,7 @@ function printUsage(): void {
       "  --host       Host for dev / preview",
       "  --open       Open browser for dev",
       "  --base <p>   Override configured site.base",
-      "  --template <name>  Starter: default, docs, blog, product-docs, api-docs,",
-      "                     saas-docs, knowledge-base, magazine, or hono",
+      `  --template <name>  Starter: ${INIT_TEMPLATES.join(", ")}`,
       "  --format <fmt>     check output format: human (default) or json",
       "  --strict           Treat check warnings as errors",
       "  --external         Verify external http(s) links during check",
@@ -150,10 +152,62 @@ async function main(): Promise<void> {
       process.exitCode = 1;
       return;
     }
+    const dryRun = Boolean(argv["dry-run"] ?? argv.dryRun);
+    const { confirmed, formatInitPreview, resolveGuidedInit } = await import("./initPrompt.js");
     const { init } = await import("./init.js");
-    const result = await init(dir, {
-      template: argv.template ? String(argv.template) : undefined,
-      dryRun: Boolean(argv["dry-run"] ?? argv.dryRun),
+    const interactive = Boolean(process.stdin.isTTY) && !process.env.CI && !argv.template;
+    const rl = interactive
+      ? readline.createInterface({ input: process.stdin, output: process.stdout })
+      : undefined;
+    const guided = await resolveGuidedInit(
+      {
+        isTTY: Boolean(process.stdin.isTTY),
+        ci: Boolean(process.env.CI),
+        readLine: async () => {
+          try {
+            return (await rl?.question("")) ?? null;
+          } catch {
+            return null;
+          }
+        },
+        write: (text) => process.stdout.write(text),
+      },
+      {
+        dir,
+        template: argv.template ? String(argv.template) : undefined,
+        dryRun,
+        force,
+        merge,
+      },
+    );
+    rl?.close();
+    if (guided.cancelled) return;
+    const install = guided.packageManager === "yarn" ? "yarn" : guided.packageManager;
+    const dev = guided.packageManager === "yarn" ? "yarn dev" : `${guided.packageManager} run dev`;
+    if (guided.prompted && !dryRun) {
+      const preview = await init(path.resolve(guided.dir), {
+        template: guided.template,
+        dryRun: true,
+        force,
+        merge,
+      });
+      process.stdout.write(formatInitPreview(preview.root, preview.planned));
+      const rlConfirm = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout,
+      });
+      let answer: string | null = null;
+      try {
+        answer = await rlConfirm.question("");
+      } catch {
+        answer = null;
+      }
+      rlConfirm.close();
+      if (!confirmed(answer)) return;
+    }
+    const result = await init(path.resolve(guided.dir), {
+      template: guided.template,
+      dryRun,
       force,
       merge,
     });
@@ -176,8 +230,24 @@ async function main(): Promise<void> {
       const cdTarget = rel.startsWith("..") ? result.root : rel;
       console.log(`  cd ${cdTarget}`);
     }
-    console.log("  pnpm install    # or npm install");
-    console.log("  pnpm run dev      # http://localhost:5173");
+    console.log(`  ${install} install`);
+    console.log(`  ${dev}      # http://localhost:5173`);
+    return;
+  }
+
+  if (cmd === "doctor") {
+    const dir = root ? path.resolve(root) : process.cwd();
+    const formatArg = argv.format ? String(argv.format) : "human";
+    if (formatArg !== "human" && formatArg !== "json") {
+      logError(`Unknown doctor format "${formatArg}". Use human or json.`);
+      process.exitCode = 1;
+      return;
+    }
+    const { diagnoseProject, formatDoctorHuman } = await import("./doctor.js");
+    const report = await diagnoseProject(dir);
+    if (formatArg === "json") process.stdout.write(`${JSON.stringify(report)}\n`);
+    else process.stdout.write(formatDoctorHuman(report));
+    if (!report.ok) process.exitCode = 1;
     return;
   }
 

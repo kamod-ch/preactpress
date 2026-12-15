@@ -18,18 +18,18 @@
       "devServerStartMs": null,
       "pageUpdateMs": null,
       "peakMemoryMb": 491.39,
-      "searchIndexBytes": 34225,
+      "searchIndexBytes": 48351,
       "sampleHtmlBytes": 28286,
-      "mainJsBytes": 126079,
+      "mainJsBytes": 133502,
       "mainCssBytes": 58005,
       "totalStaticBytes": 4096728,
       "lighthouse": {
         "sampleHtmlBytes": 28286,
-        "mainJsBytes": 126079,
+        "mainJsBytes": 133502,
         "mainCssBytes": 58005,
         "scriptTags": 2,
         "stylesheetTags": 1,
-        "totalBlockingEstimate": 126079,
+        "totalBlockingEstimate": 133502,
         "note": "Static analysis only — not a full Lighthouse run. Compare same fixture size only."
       }
     }
@@ -38,6 +38,7 @@
     "CI baseline for GitHub Actions ubuntu-latest (Node 22). Do not use for local regression checks.",
     "Absolute build timings vary by hardware — local developers should compare against baseline.json on the same machine.",
     "Captured from CI run on 2026-07-29 after major-updates merge.",
-    "Output-size metrics match baseline.json; only cold/warm build timings are CI-specific."
+    "Search index and main JavaScript size baselines include section-level local search and its loading/error UI.",
+    "Other output-size metrics retain the prior CI baseline; cold/warm build timings are CI-specific."
   ]
 }

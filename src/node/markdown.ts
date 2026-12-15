@@ -358,6 +358,8 @@ export async function renderMarkdown(
     localePrefix?: string;
     srcDir?: string;
     site?: ResolvedConfig;
+    command?: "serve" | "build";
+    mode?: string;
   } = {},
 ): Promise<RenderedMarkdown> {
   const { data, content: rawContent } = matter(raw);
@@ -372,8 +374,8 @@ export async function renderMarkdown(
     content = await applyPluginsTransformMarkdown(options.site, content, {
       route,
       file: filePath,
-      command: "build",
-      mode: "production",
+      command: options.command ?? "build",
+      mode: options.mode ?? "production",
     });
   }
 
@@ -385,7 +387,10 @@ export async function renderMarkdown(
   await preloadFenceLanguages(processed, hi);
   const fenceOverrides =
     options.site && route && filePath
-      ? await resolvePluginFenceOverrides(processed, options.site, route, filePath)
+      ? await resolvePluginFenceOverrides(processed, options.site, route, filePath, {
+          command: options.command ?? "build",
+          mode: options.mode ?? "production",
+        })
       : undefined;
   const md = getMarkdownRenderer(config);
   const html = md.render(processed, {
@@ -413,6 +418,7 @@ async function resolvePluginFenceOverrides(
   site: ResolvedConfig,
   route: string,
   filePath: string,
+  pipeline: { command?: "serve" | "build"; mode?: string } = {},
 ): Promise<Map<number, string>> {
   const overrides = new Map<number, string>();
   let fenceIndex = 0;
@@ -439,6 +445,8 @@ async function resolvePluginFenceOverrides(
         const html = await applyPluginsTransformFence(site, currentLang, code, currentMeta, {
           route,
           file: filePath,
+          command: pipeline.command,
+          mode: pipeline.mode,
         });
         if (html !== undefined) {
           overrides.set(fenceIndex, html);
@@ -697,6 +705,8 @@ export function readMarkdownFile(
     localePrefix?: string;
     srcDir?: string;
     site?: ResolvedConfig;
+    command?: "serve" | "build";
+    mode?: string;
   },
 ): Promise<RenderedMarkdown> {
   const raw = fs.readFileSync(absPath, "utf8");

@@ -98,7 +98,7 @@
     "release:publish": "node ./scripts/publish-all.mjs",
     "release:publish:dry": "node ./scripts/publish-all.mjs --dry-run",
     "release:publish:recover": "node ./scripts/publish-all.mjs --recover",
-    "verify": "pnpm run fmt:check && pnpm run lint && pnpm run build && pnpm run test:coverage && pnpm run verify:workspace && pnpm run check:templates && pnpm run test:browser && pnpm run pack:dry-run",
+    "verify": "pnpm run fmt:check && pnpm run lint && pnpm run build && pnpm run test:coverage && pnpm run verify:workspace && pnpm run check:templates && pnpm run check:template-lockfiles && pnpm run test:browser && pnpm run pack:dry-run && pnpm run check:package-budget && pnpm run check:packed-consumer",
     "prepack": "pnpm run build && node ./scripts/write-template-versions.mjs",
     "check:package-budget": "node ./scripts/check-package-budget.mjs",
     "check:packed-consumer": "node ./scripts/check-packed-consumer.mjs",
@@ -176,12 +176,12 @@
     "@playwright/test": "^1.66.0",
     "@types/minimist": "^1.2.5",
     "@types/node": "^26.6.12",
-    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/coverage-v8": "^4.1.12",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.97.0",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": ">=20"

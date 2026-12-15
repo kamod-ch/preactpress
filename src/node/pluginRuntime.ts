@@ -64,12 +64,14 @@ async function runHook<T>(
   plugin: PreactPressPlugin,
   hook: string,
   fn: () => T | Promise<T>,
+  route?: string,
 ): Promise<T> {
   try {
     return await fn();
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    throw new PluginError(plugin.name, `${hook} failed: ${message}`, { cause: err });
+    const where = route ? ` for ${route}` : "";
+    throw new PluginError(plugin.name, `${hook} failed${where}: ${message}`, { cause: err });
   }
 }
 
@@ -156,7 +158,12 @@ export async function applyPluginsExtendRoutes(
   let current = routes.map((route) => ({ ...route }));
   for (const plugin of config.plugins ?? []) {
     if (!plugin.extendRoutes) continue;
-    const next = await runHook(plugin, "extendRoutes", () => plugin.extendRoutes!(current, ctx));
+    const next = await runHook(
+      plugin,
+      "extendRoutes",
+      () => plugin.extendRoutes!(current, ctx),
+      undefined,
+    );
     if (next !== undefined) {
       current = next.map((route) => ({ ...route }));
     }
@@ -177,8 +184,11 @@ export async function applyPluginsTransformMarkdown(
   let current = source;
   for (const plugin of config.plugins ?? []) {
     if (!plugin.transformMarkdown) continue;
-    const next = await runHook(plugin, "transformMarkdown", () =>
-      plugin.transformMarkdown!(current, ctx),
+    const next = await runHook(
+      plugin,
+      "transformMarkdown",
+      () => plugin.transformMarkdown!(current, ctx),
+      context.route,
     );
     if (next !== undefined) {
       current = next;
@@ -200,8 +210,11 @@ export async function applyPluginsTransformPageData(
   let current = page;
   for (const plugin of config.plugins ?? []) {
     if (!plugin.transformPageData) continue;
-    const next = await runHook(plugin, "transformPageData", () =>
-      plugin.transformPageData!(current, ctx),
+    const next = await runHook(
+      plugin,
+      "transformPageData",
+      () => plugin.transformPageData!(current, ctx),
+      route,
     );
     if (next !== undefined) {
       current = next;
@@ -224,7 +237,7 @@ export async function applyPluginsExtendHead(
   const tags: HeadEntry[] = [];
   for (const plugin of config.plugins ?? []) {
     if (!plugin.extendHead) continue;
-    const next = await runHook(plugin, "extendHead", () => plugin.extendHead!(page, ctx));
+    const next = await runHook(plugin, "extendHead", () => plugin.extendHead!(page, ctx), route);
     if (next?.length) tags.push(...next);
   }
   return tags;
@@ -288,8 +301,11 @@ export async function applyPluginsTransformFence(
   };
   for (const plugin of config.plugins ?? []) {
     if (!plugin.transformFence) continue;
-    const next = await runHook(plugin, "transformFence", () =>
-      plugin.transformFence!(lang, code, meta, ctx),
+    const next = await runHook(
+      plugin,
+      "transformFence",
+      () => plugin.transformFence!(lang, code, meta, ctx),
+      context.route,
     );
     if (next !== undefined) {
       return next;

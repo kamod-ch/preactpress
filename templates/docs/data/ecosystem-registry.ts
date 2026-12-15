@@ -150,6 +150,19 @@ export const ecosystemRegistry: EcosystemRegistryItem[] = [
     preactpressVersion: ">=2.0.0",
   },
   {
+    name: "Guide",
+    package: "template:guide",
+    type: "starter",
+    description:
+      "Slim project guide with Getting Started, one MDX page, navigation, and local search.",
+    repository: `${repo}/tree/main/templates/guide`,
+    documentation: docs("templates"),
+    author: "PreactPress",
+    official: true,
+    tags: ["docs", "search", "mdx"],
+    preactpressVersion: ">=3.3.2",
+  },
+  {
     name: "Product docs",
     package: "template:product-docs",
     type: "starter",

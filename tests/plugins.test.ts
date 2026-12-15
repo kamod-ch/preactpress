@@ -36,7 +36,7 @@ describe("plugins", () => {
     };
     await expect(
       runTransformMarkdown([plugin], "# Title", { route: "/", file: "/index.md" }),
-    ).rejects.toThrow('preactpress plugin "broken": transformMarkdown failed: boom');
+    ).rejects.toThrow('preactpress plugin "broken": transformMarkdown failed for /: boom');
   });
 
   it("runs config hooks in deterministic order", async () => {

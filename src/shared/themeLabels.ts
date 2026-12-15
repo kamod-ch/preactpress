@@ -8,6 +8,9 @@ export interface ResolvedThemeLabels {
   search: string;
   filterPages: string;
   searchResults: string;
+  searchLoading: string;
+  searchError: string;
+  searchRetry: string;
   previous: string;
   next: string;
   lastUpdated: string;
@@ -25,6 +28,9 @@ const EN_LABELS: ResolvedThemeLabels = {
   search: "Search",
   filterPages: "Filter pages",
   searchResults: "Search results",
+  searchLoading: "Loading search",
+  searchError: "Search is unavailable.",
+  searchRetry: "Retry",
   previous: "Previous",
   next: "Next",
   lastUpdated: "Last updated",
@@ -42,6 +48,9 @@ const DE_LABELS: ResolvedThemeLabels = {
   search: "Suche",
   filterPages: "Seiten filtern",
   searchResults: "Suchergebnisse",
+  searchLoading: "Suche wird geladen",
+  searchError: "Suche ist nicht verfügbar.",
+  searchRetry: "Erneut versuchen",
   previous: "Zurück",
   next: "Weiter",
   lastUpdated: "Zuletzt aktualisiert",
@@ -69,6 +78,9 @@ export function resolveThemeLabels(
     search: overrides.search ?? defaults.search,
     filterPages: overrides.filterPages ?? defaults.filterPages,
     searchResults: overrides.searchResults ?? defaults.searchResults,
+    searchLoading: overrides.searchLoading ?? defaults.searchLoading,
+    searchError: overrides.searchError ?? defaults.searchError,
+    searchRetry: overrides.searchRetry ?? defaults.searchRetry,
     previous: overrides.previous ?? defaults.previous,
     next: overrides.next ?? defaults.next,
     lastUpdated: overrides.lastUpdated ?? defaults.lastUpdated,

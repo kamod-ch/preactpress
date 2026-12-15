@@ -1,3 +1,9 @@
+export interface SearchSection {
+  id: string;
+  text: string;
+  context?: string;
+}
+
 export interface SearchEntry {
   route: string;
   locale?: string;
@@ -7,6 +13,15 @@ export interface SearchEntry {
   description?: string;
   excerpt?: string;
   tags?: string[];
+  sections?: SearchSection[];
+}
+
+export interface SearchHit {
+  key: string;
+  route: string;
+  hash?: string;
+  title: string;
+  description?: string;
 }
 
 /** Rank local search entries for a normalized query string. */
@@ -19,6 +34,7 @@ export function scoreSearchEntry(entry: SearchEntry, query: string): number {
   if (title === query) score += 20;
   if (title.includes(query)) score += 10;
   if (tags.includes(query)) score += 6;
+  if (entry.tags?.some((tag) => tag.toLowerCase() === query.toLowerCase())) score += 2;
   if (description.includes(query)) score += 4;
   if (excerpt.includes(query)) score += 2;
   if (entry.route.toLowerCase().includes(query)) score += 1;
@@ -79,4 +95,73 @@ export function selectSearchEntries(
       return tokens.every((token) => titleWords.some((word) => withinOneEdit(token, word)));
     })
     .slice(0, 8);
+}
+
+/** Page and heading hits. Typo fallback stays page-level and keeps the existing order. */
+export function selectSearchHits(
+  entries: SearchEntry[],
+  query: string,
+  locale?: string,
+  version?: string,
+  workspace?: string,
+): SearchHit[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  const candidates = entries.filter(
+    (entry) =>
+      (!locale || entry.locale === locale) &&
+      (!version || entry.version === version) &&
+      (!workspace || entry.workspace === workspace),
+  );
+  const hits: Array<SearchHit & { score: number; index: number }> = [];
+  candidates.forEach((entry, index) => {
+    const pageScore = scoreSearchEntry(entry, needle);
+    if (pageScore > 0) {
+      hits.push({
+        key: entry.route,
+        route: entry.route,
+        title: entry.title ?? entry.route,
+        description: entry.description ?? entry.excerpt,
+        score: pageScore,
+        index,
+      });
+    }
+    const seen = new Set<string>();
+    for (const section of entry.sections ?? []) {
+      if (!section.id || seen.has(section.id)) continue;
+      seen.add(section.id);
+      const sectionScore = scoreSearchEntry(
+        { route: `${entry.route}#${section.id}`, title: section.text },
+        needle,
+      );
+      if (sectionScore <= 0) continue;
+      hits.push({
+        key: `${entry.route}#${section.id}`,
+        route: entry.route,
+        hash: section.id,
+        title: section.text,
+        description: section.context ?? entry.title,
+        score: sectionScore,
+        index,
+      });
+    }
+  });
+  if (hits.length) {
+    return hits
+      .sort((left, right) => right.score - left.score || left.index - right.index)
+      .slice(0, 8)
+      .map(({ key, route, hash, title, description }) => ({
+        key,
+        route,
+        hash,
+        title,
+        description,
+      }));
+  }
+  return selectSearchEntries(entries, query, locale, version, workspace).map((entry) => ({
+    key: entry.route,
+    route: entry.route,
+    title: entry.title ?? entry.route,
+    description: entry.description ?? entry.excerpt,
+  }));
 }

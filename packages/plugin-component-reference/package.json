@@ -45,7 +45,7 @@
     "@preactpress/plugin-typedoc": "workspace:*",
     "@types/node": "^26.6.6",
     "preact": "^11.2.0",
-    "vitest": "^5.1.0"
+    "vitest": "^4.1.12"
   },
   "peerDependencies": {
     "@kamod-ch/preactpress": ">=3.3.3",

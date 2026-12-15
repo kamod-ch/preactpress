@@ -121,6 +121,11 @@ export function PlaygroundView(props: PlaygroundViewProps) {
     };
   }, [files, previewTheme, ready, runPreview]);
 
+  const handlePreviewLoad = () => {
+    setReady(true);
+    runPreview();
+  };
+
   const updateActiveSource = (source: string) => {
     setFiles((current) => ({ ...current, [activeFile]: source }));
   };
@@ -248,6 +253,7 @@ export function PlaygroundView(props: PlaygroundViewProps) {
               title={`${title} preview`}
               sandbox="allow-scripts allow-modals"
               srcDoc={sandboxSrcDoc}
+              onLoad={handlePreviewLoad}
             />
           </div>
         </div>

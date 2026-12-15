@@ -6,6 +6,7 @@ const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const templates = [
   "default",
   "docs",
+  "guide",
   "hono",
   "magazine",
   "blog",

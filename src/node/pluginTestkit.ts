@@ -1,18 +1,14 @@
-import { createLogger, type Logger } from "vite";
+import { createLogger } from "vite";
 import type { PageView } from "../client/types.js";
 import type { ResolvedConfig, UserConfig } from "./siteConfig.js";
 import {
-  applyPluginsConfig,
-  applyPluginsExtendHead,
   applyPluginsExtendRoutes,
   applyPluginsTransformFence,
   applyPluginsTransformMarkdown,
   applyPluginsTransformPageData,
   createPluginContext,
   invokePluginsBuildEnd,
-  invokePluginsBuildStart,
   normalizePlugins,
-  sortPlugins,
 } from "./pluginRuntime.js";
 import type {
   BuildResult,

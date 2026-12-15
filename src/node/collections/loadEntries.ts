@@ -79,7 +79,7 @@ function referenceFieldsFromSchema(schema: ZodType): Record<string, string> {
 function mergedReferences(def: CollectionDefinition): Record<string, string> {
   return {
     ...referenceFieldsFromSchema(def.schema),
-    ...(def.references ?? {}),
+    ...def.references,
   };
 }
 

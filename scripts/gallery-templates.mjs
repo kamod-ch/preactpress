@@ -4,6 +4,7 @@
  */
 export const GALLERY_TEMPLATES = [
   { id: "docs", name: "Documentation" },
+  { id: "guide", name: "Guide" },
   { id: "blog", name: "Blog" },
   { id: "product-docs", name: "Product docs" },
   { id: "api-docs", name: "API reference" },

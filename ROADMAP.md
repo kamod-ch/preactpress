@@ -1,6 +1,6 @@
 # PreactPress roadmap (maintainers)
 
-**Current release:** `@kamod-ch/preactpress` **3.0.1** with **six official plugins** (`@preactpress/plugin-*`), **Preact 11**, and a **plugin architecture** for optional packages.
+**Current release:** the `version` in [`package.json`](package.json) for `@kamod-ch/preactpress`, with **six official plugins** (`@preactpress/plugin-*`), **Preact 11**, and a **plugin architecture** for optional packages.
 
 Canonical user documentation: [templates/docs](templates/docs/).
 
