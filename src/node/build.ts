@@ -25,6 +25,18 @@ import {
   writeBuildCache,
   type BuildCache,
 } from "./buildCache.js";
+import {
+  createBuildReport,
+  formatBuildReport,
+  noteMemory,
+  pageFromSnapshot,
+  planIncrementalBuild,
+  readIncrementalGraph,
+  snapshotFromPage,
+  writeBuildReport,
+  writeIncrementalGraph,
+  type IncrementalPlan,
+} from "./incrementalGraph.js";
 import { writeAtomFeed } from "./feed.js";
 import { localeFromRoute, localizedRouteForLocale } from "../shared/locale.js";
 import {
@@ -128,6 +140,29 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
   await fs.mkdir(clientOut, { recursive: true });
   await fs.mkdir(ssrOut, { recursive: true });
   beginManagedOutputs(site);
+  const report = createBuildReport(
+    site.build.incremental ? "full" : "disabled",
+    site.build.incremental ? "incremental build" : "incremental disabled",
+  );
+  const previousGraph = site.build.incremental
+    ? await readIncrementalGraph(site.cacheDir)
+    : undefined;
+  let plan: IncrementalPlan | undefined;
+  if (site.build.incremental) {
+    const hashingStarted = performance.now();
+    plan = await planIncrementalBuild(site, previousGraph);
+    report.phases.markdownMs += performance.now() - hashingStarted;
+    report.mode = plan.mode;
+    report.reason = plan.reason;
+    noteMemory(report);
+    if (plan.mode === "reuse") {
+      report.cacheHits = plan.unchanged.length;
+      report.skippedVite = true;
+      await writeBuildReport(site.cacheDir, report);
+      site.logger.info(formatBuildReport(report), { timestamp: true });
+      return;
+    }
+  }
   await getHighlighter();
 
   const shared = {
@@ -154,6 +189,7 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
     },
   };
 
+  const viteStarted = performance.now();
   await viteBuild(
     mergeConfig(mergeConfig(shared, site.vite ?? {}), {
       root: site.srcDir,
@@ -198,7 +234,8 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
       },
     }),
   );
-
+  report.phases.viteMs += performance.now() - viteStarted;
+  noteMemory(report);
   const manifest = await readManifest(clientOut);
   const main = pickMainEntry(manifest);
 
@@ -258,7 +295,43 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
 
   const previousCache = await readBuildCache(site.cacheDir);
   const nextCache: BuildCache = { routes: {} };
+  const assetBytes = main.file
+    ? await fs.readFile(path.join(site.outDir, main.file))
+    : Buffer.alloc(0);
+  const hashStarted = performance.now();
+  const assetsHash = hashContent(assetBytes);
+  report.phases.hashingMs += performance.now() - hashStarted;
+  const assetsMatch = previousGraph?.assetsHash === assetsHash;
+  const reusable = new Set(assetsMatch && plan?.mode === "partial" ? plan.unchanged : []);
+  const ssrStarted = performance.now();
   const renderedPages = await mapConcurrent(routes, 12, async (route) => {
+    const cached = previousGraph?.routes[route];
+    if (
+      reusable.has(route) &&
+      cached?.snapshot &&
+      (await fileExists(path.join(site.outDir, cached.htmlPath)))
+    ) {
+      report.cacheHits += 1;
+      const html = await fs.readFile(path.join(site.outDir, cached.htmlPath), "utf8");
+      claimManagedOutput(site, cached.htmlPath, html, "route");
+      const previousEntry = previousCache.routes[route];
+      if (previousEntry) {
+        nextCache.routes[route] = previousEntry;
+        if (previousEntry.contentPath) {
+          const contentFile = path.join(site.outDir, previousEntry.contentPath);
+          if (await fileExists(contentFile)) {
+            claimManagedOutput(
+              site,
+              previousEntry.contentPath,
+              await fs.readFile(contentFile),
+              "route",
+            );
+          }
+        }
+      }
+      if (plan) plan.graph.routes[route] = { ...cached, snapshot: cached.snapshot };
+      return { route, page: pageFromSnapshot(cached.snapshot) as PageView };
+    }
     const page = await prepareRoutePage(
       site,
       route,
@@ -297,9 +370,20 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
       contentPath,
       previousCache,
       nextCache,
+      onWritten: (ms) => {
+        report.phases.writeMs += ms;
+      },
     });
+    report.renderedPages += 1;
+    if (plan?.graph.routes[route]) {
+      plan.graph.routes[route] = {
+        ...plan.graph.routes[route],
+        snapshot: snapshotFromPage(result.page),
+      };
+    }
     return { route, page: result.page };
   });
+  report.phases.ssrMs += performance.now() - ssrStarted;
 
   const notFoundBase = mod.resolveRoutePage("/404");
   const notFoundPage = await prepareRoutePage(
@@ -341,7 +425,13 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
 
   await writeRedirectOutputs({ site, previousCache, nextCache });
 
+  const exportsStarted = performance.now();
   await writeBuildCache(site.cacheDir, nextCache);
+  if (plan) {
+    plan.graph.assetsHash = assetsHash;
+    plan.graph.clientFile = main.file;
+    await writeIncrementalGraph(site.cacheDir, plan.graph);
+  }
   await writeSearchIndex(site, renderedPages, redirectFromRoutes(site.redirects));
   if (site.site.url && site.build.sitemap) {
     await writeSitemap(site, renderedPages, redirectFromRoutes(site.redirects));
@@ -356,6 +446,12 @@ export async function build(root?: string, opts: { base?: string } = {}): Promis
   }
   await invokeBuildEnd(site, renderedPages);
   await finalizeManagedOutputs(site);
+  report.phases.exportsMs += performance.now() - exportsStarted;
+  noteMemory(report);
+  if (site.build.incremental) {
+    await writeBuildReport(site.cacheDir, report);
+    site.logger.info(formatBuildReport(report), { timestamp: true });
+  }
 }
 
 async function copyClientAssets(fromDir: string, toDir: string, site: SiteConfig): Promise<void> {
@@ -413,6 +509,7 @@ async function writeRouteArtifacts(opts: {
   contentPath?: string;
   previousCache: BuildCache;
   nextCache: BuildCache;
+  onWritten?: (ms: number) => void;
 }): Promise<void> {
   const hash = hashContent({
     route: opts.route,
@@ -428,6 +525,7 @@ async function writeRouteArtifacts(opts: {
   const unchanged = previous?.contentHash === hash && htmlExists && contentExists;
 
   if (!unchanged) {
+    const writeStarted = performance.now();
     await fs.mkdir(path.dirname(htmlFile), { recursive: true });
     await fs.writeFile(htmlFile, opts.html, "utf8");
     if (contentFile && opts.page.kind === "markdown") {
@@ -438,13 +536,17 @@ async function writeRouteArtifacts(opts: {
         "utf8",
       );
     }
+    opts.onWritten?.(performance.now() - writeStarted);
   }
 
   opts.nextCache.routes[opts.route] = {
     contentHash: hash,
     htmlPath: opts.htmlPath,
     contentPath: opts.contentPath,
-    mtime: new Date().toISOString(),
+    mtime:
+      unchanged && previous?.mtime
+        ? previous.mtime
+        : process.env.PREACTPRESS_CLOCK || new Date().toISOString(),
   };
   claimManagedOutput(opts.site, opts.htmlPath, opts.html, "route");
   if (contentFile && opts.page.kind === "markdown") {

@@ -10,7 +10,7 @@ import type { SiteConfig } from "../src/node/siteConfig.js";
 const site = {
   site: { title: "Docs", description: "", base: "/", lang: "en", url: "https://example.com" },
   head: [],
-  build: { sitemap: true, robots: true, feed: false },
+  build: { sitemap: true, robots: true, feed: false, incremental: false },
   pageReady: resolvePageReadyConfig(undefined),
 } as SiteConfig;
 

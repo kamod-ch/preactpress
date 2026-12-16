@@ -294,6 +294,36 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
+  packages/plugin-analytics:
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
+  packages/plugin-api-diff:
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
   packages/plugin-changelog:
     dependencies:
       '@preactpress/plugin-typedoc':
@@ -373,6 +403,51 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
 
+  packages/plugin-feedback:
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
+  packages/plugin-github:
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
+  packages/plugin-i18n-ai:
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
   packages/plugin-mcp:
     devDependencies:
       '@kamod-ch/preactpress':
@@ -400,6 +475,21 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^4.1.12
         version: 4.1.12(vitest@4.1.12)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
+  packages/plugin-og-image:
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -435,6 +525,21 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
 
+  packages/plugin-pdf:
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
   packages/plugin-playground:
     devDependencies:
       '@kamod-ch/preactpress':
@@ -446,6 +551,21 @@ importers:
       preact:
         specifier: ^11.2.0
         version: 11.3.0(preact-render-to-string@6.8.4)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@26.6.12)(yaml@2.9.1))
+
+  packages/plugin-search:
+    devDependencies:
+      '@kamod-ch/preactpress':
+        specifier: workspace:*
+        version: link:../..
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

@@ -6,6 +6,7 @@ import { collectEnvironment } from "./lib/env.mjs";
 import { fetchText, measureAsync, nowMs, sleep, waitForHttp } from "./lib/timing.mjs";
 import { generateFixture } from "./generate-fixture.mjs";
 import { pageRoute } from "./lib/content-generator.mjs";
+import { median, spread } from "./lib/stats.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(scriptDir, "../..");
@@ -15,6 +16,12 @@ const cliBin = path.join(packageRoot, "bin/preactpress.mjs");
 
 const DEFAULT_SIZES = [100, 1000, 5000, 10000];
 
+const PROFILES = {
+  pr: { sizes: [100], rich: false, budgetMinutes: 30 },
+  planned: { sizes: [1000], rich: false, budgetMinutes: 90 },
+  manual: { sizes: [10000], rich: true, budgetMinutes: 180 },
+};
+
 function parseArgs(argv) {
   const args = {
     sizes: [...DEFAULT_SIZES],
@@ -23,6 +30,10 @@ function parseArgs(argv) {
     output: "",
     dryRun: false,
     ci: false,
+    repetitions: 1,
+    rich: false,
+    profile: "",
+    budgetMinutes: null,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -33,9 +44,23 @@ function parseArgs(argv) {
     else if (arg === "--output" && argv[i + 1]) args.output = argv[++i];
     else if (arg === "--ci") args.ci = true;
     else if (arg === "--dry-run") args.dryRun = true;
+    else if (arg === "--repetitions" && argv[i + 1]) args.repetitions = Number(argv[++i]);
+    else if (arg === "--rich") args.rich = true;
+    else if (arg === "--profile" && argv[i + 1]) args.profile = argv[++i];
     else if (arg === "--help" || arg === "-h") args.help = true;
   }
-  if (args.ci) args.sizes = [100];
+  if (args.profile) {
+    const profile = PROFILES[args.profile];
+    if (!profile) throw new Error(`Unknown profile ${args.profile}`);
+    args.sizes = profile.sizes;
+    args.rich = profile.rich;
+    args.budgetMinutes = profile.budgetMinutes;
+  }
+  if (args.ci) {
+    args.sizes = [100];
+    args.rich = false;
+    args.profile = args.profile || "pr";
+  }
   return args;
 }
 
@@ -247,19 +272,30 @@ async function measureDevServer(cwd, sampleRoute, updatePagePath) {
 async function benchmarkSize(pageCount, opts) {
   console.log(`\n=== Benchmark: ${pageCount} pages ===`);
 
-  await generateFixture(pageCount, { clean: true });
+  await generateFixture(pageCount, { clean: true, rich: opts.rich === true });
 
   const sampleRoute = pageRoute(1, 1);
   const updatePagePath = "docs/section-001/page-0001.md";
 
-  const cold = await runBuild(fixturesRoot, { cold: true });
-  console.log(`  cold build: ${Math.round(cold.durationMs)} ms`);
-
-  let warm = cold;
-  if (!opts.skipWarm) {
-    warm = await runBuild(fixturesRoot, { cold: false });
-    console.log(`  warm build: ${Math.round(warm.durationMs)} ms`);
+  const coldSamples = [];
+  const warmSamples = [];
+  const repetitions = Math.max(1, opts.repetitions || 1);
+  let cold = null;
+  let warm = null;
+  for (let sample = 0; sample < repetitions; sample += 1) {
+    cold = await runBuild(fixturesRoot, { cold: true });
+    coldSamples.push(cold.durationMs);
+    if (!opts.skipWarm) {
+      warm = await runBuild(fixturesRoot, { cold: false });
+      warmSamples.push(warm.durationMs);
+    }
   }
+  cold = { durationMs: median(coldSamples), peakMemoryMb: cold.peakMemoryMb };
+  warm = opts.skipWarm
+    ? cold
+    : { durationMs: median(warmSamples), peakMemoryMb: warm.peakMemoryMb };
+  console.log(`  cold build: ${Math.round(cold.durationMs)} ms`);
+  if (!opts.skipWarm) console.log(`  warm build: ${Math.round(warm.durationMs)} ms`);
 
   const output = await collectOutputMetrics(fixturesRoot, sampleRoute);
 
@@ -273,8 +309,12 @@ async function benchmarkSize(pageCount, opts) {
 
   return {
     pageCount,
+    profile: opts.profile || "custom",
+    sampleCount: Math.max(1, opts.repetitions || 1),
     coldBuildMs: Math.round(cold.durationMs),
     warmBuildMs: Math.round(warm.durationMs),
+    coldSpreadMs: spread(coldSamples),
+    warmSpreadMs: opts.skipWarm ? null : spread(warmSamples),
     devServerStartMs: dev.devServerStartMs != null ? Math.round(dev.devServerStartMs) : null,
     pageUpdateMs: dev.pageUpdateMs != null ? Math.round(dev.pageUpdateMs) : null,
     peakMemoryMb: cold.peakMemoryMb,
@@ -293,6 +333,9 @@ Options:
   --skip-warm            Skip warm build
   --output <file.json>   Write JSON results
   --ci                   CI mode: 100 pages only
+  --profile pr|planned|manual
+  --repetitions <n>      Repeat cold and warm builds and report the median
+  --rich                 Add a shared include, one MDX page, and version frontmatter
   --dry-run              Print plan only`);
     return;
   }
@@ -327,6 +370,12 @@ Options:
       "Warm build reuses cache from the preceding cold build for the same page count.",
       "Lighthouse fields are static HTML/JS/CSS analysis, not Chrome Lighthouse scores.",
       "Fixture content is seeded (0x707072657373) and generated programmatically.",
+      "Profiles: pr=100 pages, planned=1000 pages, manual=10000 pages with includes, one MDX page, and version frontmatter. The manual profile is started by hand.",
+      "baseline.ci.json and baseline.ci.1000.json are recorded baselines and are not replaced by this command.",
+      "Static size fields are not browser measurements.",
+      args.budgetMinutes
+        ? `Time budget for this profile: ${args.budgetMinutes} minutes.`
+        : "No extra time budget was set.",
     ],
   };
 

@@ -140,6 +140,12 @@ export interface BuildConfig {
   sitemap?: boolean;
   robots?: boolean;
   feed?: boolean | { limit?: number };
+  /**
+   * Reuse a previous production build when the dependency graph matches.
+   * A match is decided before Vite. Unknown dependencies and plugins that are
+   * not marked reproducible still rebuild everything.
+   */
+  incremental?: boolean;
 }
 
 /**

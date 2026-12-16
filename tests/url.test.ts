@@ -94,7 +94,7 @@ describe("public urls", () => {
       },
       cleanUrls: true,
       head: [],
-      build: { sitemap: true, robots: true, feed: false },
+      build: { sitemap: true, robots: true, feed: false, incremental: false },
     } as SiteConfig;
     const head = await collectHeadTags({
       site,

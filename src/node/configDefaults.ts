@@ -38,6 +38,7 @@ export const DEFAULT_BUILD: Required<BuildConfig> = {
   sitemap: true,
   robots: true,
   feed: false,
+  incremental: false,
 };
 
 export const DEFAULT_CHECK: ResolvedCheckConfig = {
@@ -94,6 +95,7 @@ export function resolveBuildConfig(input: BuildConfig | undefined): Required<Bui
     sitemap: input?.sitemap ?? DEFAULT_BUILD.sitemap,
     robots: input?.robots ?? DEFAULT_BUILD.robots,
     feed: input?.feed ?? DEFAULT_BUILD.feed,
+    incremental: input?.incremental ?? DEFAULT_BUILD.incremental,
   };
 }
 

@@ -12,7 +12,7 @@ const site = {
     url: "https://example.com",
   },
   head: [],
-  build: { sitemap: true, robots: true, feed: false },
+  build: { sitemap: true, robots: true, feed: false, incremental: false },
 } as SiteConfig;
 
 describe("html head rendering", () => {

@@ -46,7 +46,7 @@ async function writeManifest(pageCount) {
   return manifest;
 }
 
-export async function generateFixture(pageCount, { clean = false } = {}) {
+export async function generateFixture(pageCount, { clean = false, rich = false } = {}) {
   if (clean) await removeGeneratedDocs();
   await fs.mkdir(docsRoot, { recursive: true });
 
@@ -57,7 +57,25 @@ export async function generateFixture(pageCount, { clean = false } = {}) {
     const relPath = pagePath(sectionIndex, pageIndex);
     const absPath = path.join(fixturesRoot, relPath);
     await fs.mkdir(path.dirname(absPath), { recursive: true });
-    await fs.writeFile(absPath, buildPageMarkdown(sectionIndex, pageIndex, rng), "utf8");
+    const markdown = buildPageMarkdown(sectionIndex, pageIndex, rng);
+    const withVersion = rich ? markdown.replace("---\n", "---\nversion: 1.0.0\n") : markdown;
+    const withInclude =
+      rich && pageIndex === 1
+        ? `${withVersion}\n<!--@include: ../../partials/shared.md -->\n`
+        : withVersion;
+    await fs.writeFile(absPath, withInclude, "utf8");
+  }
+
+  if (rich) {
+    await fs.mkdir(path.join(fixturesRoot, "partials"), { recursive: true });
+    await fs.writeFile(
+      path.join(fixturesRoot, "partials", "shared.md"),
+      "Shared benchmark include.\n",
+    );
+    await fs.writeFile(
+      path.join(docsRoot, "component.mdx"),
+      "---\ntitle: Component\nversion: 1.0.0\n---\n\nexport const answer = 1\n\n# Component\n\nAnswer {answer}.\n",
+    );
   }
 
   return writeManifest(pageCount);

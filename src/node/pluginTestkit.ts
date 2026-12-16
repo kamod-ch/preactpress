@@ -74,7 +74,7 @@ export function createTestResolvedConfig(overrides: Partial<ResolvedConfig> = {}
     userHead: overrides.userHead ?? [],
     head: overrides.head ?? [],
     pageReady: overrides.pageReady ?? false,
-    build: overrides.build ?? { sitemap: true, robots: true, feed: false },
+    build: overrides.build ?? { sitemap: true, robots: true, feed: false, incremental: false },
     vite: overrides.vite ?? {},
     logger,
     versions: overrides.versions ?? {

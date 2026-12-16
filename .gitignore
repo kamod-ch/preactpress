@@ -8,6 +8,7 @@ template/dist/
 packages/*/dist/
 
 templates/*/dist/
+tests/fixtures/widgets/dist/
 
 # Temporary and generated artifacts
 tmp/

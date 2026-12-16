@@ -48,6 +48,16 @@ export interface BuildResult {
 export interface PreactPressPlugin {
   name: string;
   enforce?: "pre" | "post";
+  /**
+   * Set when every output of this plugin is determined by the page graph.
+   * Incremental builds refuse to reuse pages while an unmarked plugin can change HTML.
+   */
+  reproducible?: boolean;
+  /**
+   * Stable options digest. Incremental builds include it in the global hash.
+   * Plugin option changes are invisible unless this key or the plugin name changes.
+   */
+  cacheKey?: string;
 
   config?(
     config: UserConfig,
