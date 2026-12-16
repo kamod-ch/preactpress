@@ -11,6 +11,9 @@ importers:
       '@kamod-ch/preactpress':
         specifier: file:../..
         version: file:../..(@babel/core@7.29.7)(rollup@4.67.4)
+      '@preactpress/plugin-analytics':
+        specifier: file:../../packages/plugin-analytics
+        version: file:../../packages/plugin-analytics(@kamod-ch/preactpress@file:../..(@babel/core@7.29.7)(rollup@4.67.4))
       '@preactpress/plugin-mermaid':
         specifier: file:../../packages/plugin-mermaid
         version: file:../../packages/plugin-mermaid(@kamod-ch/preactpress@file:../..(@babel/core@7.29.7)(rollup@4.67.4))
@@ -200,6 +203,12 @@ packages:
     peerDependencies:
       '@babel/core': 7.x
       vite: 2.x || 3.x || 4.x || 5.x || 6.x || 7.x || 8.x
+
+  '@preactpress/plugin-analytics@file:../../packages/plugin-analytics':
+    resolution: {directory: ../../packages/plugin-analytics, type: directory}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@kamod-ch/preactpress': '>=3.3.3'
 
   '@preactpress/plugin-mermaid@file:../../packages/plugin-mermaid':
     resolution: {directory: ../../packages/plugin-mermaid, type: directory}
@@ -2105,6 +2114,10 @@ snapshots:
       - preact
       - rollup
       - supports-color
+
+  '@preactpress/plugin-analytics@file:../../packages/plugin-analytics(@kamod-ch/preactpress@file:../..(@babel/core@7.29.7)(rollup@4.67.4))':
+    dependencies:
+      '@kamod-ch/preactpress': file:../..(@babel/core@7.29.7)(rollup@4.67.4)
 
   '@preactpress/plugin-mermaid@file:../../packages/plugin-mermaid(@kamod-ch/preactpress@file:../..(@babel/core@7.29.7)(rollup@4.67.4))':
     dependencies:

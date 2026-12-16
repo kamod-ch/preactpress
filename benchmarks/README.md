@@ -20,9 +20,21 @@ Build timings exclude Shiki's one-time module and grammar initialization. That s
 
 ## Project sizes
 
-Default matrix: **100**, **1,000**, **5,000**, **10,000** pages.
+| Profile   | Pages  | When it runs                                                                             |
+| --------- | ------ | ---------------------------------------------------------------------------------------- |
+| `pr`      | 100    | Pull requests and the fast local check                                                   |
+| `planned` | 1,000  | Weekly schedule, or a manual workflow run                                                |
+| `manual`  | 10,000 | Manual workflow run only. Adds one shared include, one MDX page, and version frontmatter |
 
-Content is generated programmatically with a fixed PRNG seed (`0x707072657373`). No manually maintained test pages.
+The 100-page and 1,000-page files in `results/baseline.ci.json` and `results/baseline.ci.1000.json` are recorded CI baselines. A local run does not replace them. Compare a result only with a baseline that has the same page count and the same kind of environment. Static HTML, JavaScript, and CSS sizes are not browser measurements.
+
+The 1,000-page and 10,000-page profiles were not remeasured for the incremental-build change. Run the small profile with:
+
+```bash
+node benchmarks/scripts/run-benchmark.mjs --profile pr --skip-dev --repetitions 2
+```
+
+`--repetitions` reports the median, the sample count, and the spread of cold and warm builds. The manual profile has a 180 minute budget and is not part of pull-request CI.
 
 ## Quick start
 

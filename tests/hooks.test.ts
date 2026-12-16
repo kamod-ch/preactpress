@@ -12,7 +12,7 @@ const baseSite = {
     lang: "en",
   },
   head: [],
-  build: { sitemap: true, robots: true, feed: false },
+  build: { sitemap: true, robots: true, feed: false, incremental: false },
 } as SiteConfig;
 
 const markdownPage = (html: string): PageView => ({

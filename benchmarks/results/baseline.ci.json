@@ -39,6 +39,7 @@
     "Absolute build timings vary by hardware — local developers should compare against baseline.json on the same machine.",
     "Captured from CI run on 2026-07-29 after major-updates merge.",
     "Search index and main JavaScript size baselines include section-level local search and its loading/error UI.",
-    "Other output-size metrics retain the prior CI baseline; cold/warm build timings are CI-specific."
+    "Other output-size metrics retain the prior CI baseline; cold/warm build timings are CI-specific.",
+    "Recorded baseline. These numbers were not replaced by a later local run."
   ]
 }

@@ -121,6 +121,8 @@ function validateMarkdown(user: UserConfig): void {
 function validateBuild(user: UserConfig): void {
   if (user.build === undefined) return;
   validateRecord(user.build, "build");
+  if (user.build.incremental !== undefined)
+    validateBoolean(user.build.incremental, "build.incremental");
   for (const key of ["sitemap", "robots"] as const) {
     const value = user.build[key];
     if (value !== undefined) validateBoolean(value, `build.${key}`);

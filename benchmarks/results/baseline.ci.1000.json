@@ -38,6 +38,7 @@
     "CI baseline for 1000-page fixtures on GitHub Actions ubuntu-latest (Node 22).",
     "Output-size metrics were refreshed for section-level local search and its loading/error UI.",
     "Build timing and memory values remain conservative CI seed values until a reviewed scheduled run refreshes them.",
-    "Never compare this file against 100-page benchmark output."
+    "Never compare this file against 100-page benchmark output.",
+    "Recorded baseline. These numbers were not replaced by a later local run."
   ]
 }

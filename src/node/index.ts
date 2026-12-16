@@ -38,6 +38,8 @@ export type {
   RouteDefinition,
 } from "./pluginTypes.js";
 export { PluginError } from "./pluginTypes.js";
+export { absoluteFileUrl, absoluteUrl } from "./html.js";
+export { claimManagedOutput } from "./outputManifest.js";
 export { examplePlugin, aiExportsPlugin, llmsTxtPlugin, redirectsPlugin } from "./plugins/index.js";
 export type {
   AiExportsConfig,

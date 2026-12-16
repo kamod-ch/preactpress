@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "@kamod-ch/preactpress/config";
+import { analyticsPlugin } from "@preactpress/plugin-analytics";
 import { mermaidPlugin } from "@preactpress/plugin-mermaid";
 import { playgroundPlugin } from "@preactpress/plugin-playground";
 
@@ -13,16 +14,27 @@ const demoVideoFile = path.resolve(
 );
 const includeDemoVideo = officialSite && fs.existsSync(demoVideoFile);
 
-const matomoImageTracker =
-  '<!-- Matomo Image Tracker--><img referrerpolicy="no-referrer-when-downgrade" src="https://matomo.kamod.ch/matomo.php?idsite=6&amp;rec=1" style="border:0" alt="" /><!-- End Matomo -->';
-
-const includeMatomoImageTracker = process.env.PREACTPRESS_INCLUDE_MATOMO === "true";
+const includeMatomo = process.env.PREACTPRESS_INCLUDE_MATOMO === "true";
 
 export default defineConfig({
   ...(process.env.PREACTPRESS_OUT_DIR ? { outDir: process.env.PREACTPRESS_OUT_DIR } : {}),
   srcExclude: ["README.md", "partials/**", "parts/**", "dist/**"],
   ignoreDeadLinks: ["/preactpress-example.txt"],
-  plugins: [mermaidPlugin(), playgroundPlugin()],
+  plugins: [
+    mermaidPlugin(),
+    playgroundPlugin(),
+    ...(includeMatomo
+      ? [
+          analyticsPlugin({
+            provider: "matomo",
+            enabled: true,
+            consent: true,
+            siteId: "6",
+            url: "https://matomo.kamod.ch",
+          }),
+        ]
+      : []),
+  ],
   site: {
     title: "PreactPress",
     description: "The documentation framework for Preact libraries, APIs, and AI coding agents",
@@ -48,10 +60,6 @@ export default defineConfig({
     html: false,
     emoji: true,
     math: true,
-  },
-  transformHtml(html) {
-    if (!includeMatomoImageTracker) return html;
-    return html.replace("</body>", `  ${matomoImageTracker}\n  </body>`);
   },
   async buildEnd({ site }) {
     if (!includeDemoVideo) return;

@@ -77,9 +77,21 @@ export async function summarizeReport(report, outputPath) {
   return content;
 }
 
-function checkMetric(name, actual, baseline, threshold) {
-  if (baseline == null || actual == null) return null;
+export function checkMetric(name, actual, baseline, threshold) {
   const relative = threshold.relative ?? 1.15;
+  if (baseline == null && actual == null) return null;
+  if (baseline == null || actual == null) {
+    return {
+      name,
+      actual: actual ?? null,
+      baseline: baseline ?? null,
+      limit: null,
+      delta: null,
+      passed: false,
+      relative,
+      reason: "missing metric",
+    };
+  }
   const limit = baseline * relative;
   const delta = ((actual - baseline) / baseline) * 100;
   const passed = actual <= limit;
@@ -126,6 +138,7 @@ export async function compareResults(currentPath, baselinePath, { writeReport = 
           baseline: result.baseline,
           limit: result.limit,
           deltaPercent: result.delta,
+          reason: result.reason,
         });
       }
     }
@@ -163,7 +176,7 @@ async function main() {
     console.error(`Regression failures (${report.failureCount}):`);
     for (const f of report.failures) {
       console.error(
-        `  [${f.pageCount} pages] ${f.metric}: ${f.actual} vs baseline ${f.baseline} (+${f.deltaPercent.toFixed(1)}%, limit ${f.limit.toFixed(0)})`,
+        `  [${f.pageCount} pages] ${f.metric}: ${f.actual} vs baseline ${f.baseline} (${f.deltaPercent == null ? (f.reason ?? "missing metric") : `+${f.deltaPercent.toFixed(1)}%`}, limit ${f.limit ?? "n/a"})`,
       );
     }
     process.exitCode = 1;

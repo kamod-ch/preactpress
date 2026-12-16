@@ -20,6 +20,14 @@ on:
       - "pnpm-lock.yaml"
       - ".github/workflows/benchmark.yml"
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Page profile to run
+        type: choice
+        options:
+          - "1000"
+          - "10000"
+        default: "1000"
   schedule:
     # Weekly large-site warm-build profiling (1k pages); PR gate stays at 100 pages.
     - cron: "0 6 * * 1"
@@ -71,7 +79,7 @@ jobs:
 
   benchmark-1k:
     name: Performance benchmark (1000 pages, scheduled)
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile != '10000')
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
@@ -109,3 +117,40 @@ jobs:
             benchmarks/results/ci-1k-latest.json
             benchmarks/results/ci-1k-latest.md
             benchmarks/results/ci-1k-latest.compare.json
+
+  benchmark-10k:
+    name: Performance benchmark (10000 pages, manual)
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.profile == '10000'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build package
+        run: pnpm run build
+
+      - name: Run 10k benchmark
+        run: node benchmarks/scripts/run-benchmark.mjs --profile manual --skip-dev --output benchmarks/results/ci-10k-latest.json
+
+      - name: Upload 10k benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results-10k
+          path: |
+            benchmarks/results/ci-10k-latest.json
+            benchmarks/results/ci-10k-latest.md

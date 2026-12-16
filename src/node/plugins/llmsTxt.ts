@@ -6,6 +6,7 @@ export function aiExportsPlugin(): PreactPressPlugin {
   return {
     name: "preactpress:ai-exports",
     enforce: "post",
+    reproducible: true,
     buildEnd: async (result, ctx) => {
       if (ctx.config.ai === false) return;
       await writeAiExports(ctx.config, result, ctx.logger);

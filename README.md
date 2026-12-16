@@ -177,6 +177,14 @@ Official plugins live under [`packages/`](./packages/) and are documented on the
 | `@preactpress/plugin-changelog`           | Changelog pages from GitHub Releases or local files       |
 | `@preactpress/plugin-mcp`                 | Optional local MCP server for the documentation index     |
 | `@preactpress/plugin-skills`              | Optional agent-skill directory from the component catalog |
+| `@preactpress/plugin-search`              | Optional search providers. Semantic search stays off      |
+| `@preactpress/plugin-api-diff`            | Compare two local API manifests                           |
+| `@preactpress/plugin-analytics`           | Optional Matomo analytics. Plausible and Kamod stay inert |
+| `@preactpress/plugin-feedback`            | Optional “was this page helpful?” widget                  |
+| `@preactpress/plugin-og-image`            | Deterministic Open Graph images                           |
+| `@preactpress/plugin-pdf`                 | Optional print HTML and local Chromium PDF                |
+| `@preactpress/plugin-github`              | Build-time public GitHub releases, issues, and people     |
+| `@preactpress/plugin-i18n-ai`             | Translation suggestions kept out of the published site    |
 
 Register plugins in `.preactpress/config.ts`:
 
@@ -191,6 +199,8 @@ export default defineConfig({
 ```
 
 See [Plugins](https://kamod-ch.github.io/preactpress/guide/plugins/) and the [ecosystem gallery](https://kamod-ch.github.io/preactpress/guide/ecosystem/).
+
+Set `build.incremental: true` to reuse a production build when the page graph matches. The match is decided before Vite. A later page edit still runs Vite, because Markdown is compiled into the site bundle; the build report says so and does not treat skipped file writes as a faster build. A plugin that can change HTML forces a full rebuild unless it sets `reproducible: true`. There is no separate content-schema file; the Markdown config is the schema input.
 
 ## Deployment
 

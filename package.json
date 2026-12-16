@@ -75,7 +75,7 @@
     "prepare": "pnpm run build",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:browser": "playwright test && playwright test --config tests/browser/local-search.config.ts && playwright test --config tests/browser/landing-base.config.ts && playwright test --config tests/browser/component-library.config.ts",
+    "test:browser": "playwright test && playwright test --config tests/browser/local-search.config.ts && playwright test --config tests/browser/landing-base.config.ts && playwright test --config tests/browser/component-library.config.ts && playwright test --config tests/browser/widgets.config.ts",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "fmt": "oxfmt .",
