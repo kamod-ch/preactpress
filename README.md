@@ -60,7 +60,7 @@ pnpm build
 
 ## Live demo
 
-The canonical documentation site is built from [`templates/docs`](./templates/docs) and published at **[kamod-ch.github.io/preactpress](https://kamod-ch.github.io/preactpress/)**.
+The canonical documentation site is built from [`templates/docs`](./templates/docs) and published at **[kamod-ch.github.io/preactpress](https://kamod-ch.github.io/preactpress/)**. A second local build target uses the reserved host `https://preactpress.example` and does not change that deployment. See [design/custom-domain.md](./design/custom-domain.md).
 
 It demonstrates the default theme, local search, Mermaid diagrams, live playgrounds, AI exports, and a small German i18n demo. The [template gallery](https://kamod-ch.github.io/preactpress/#templates-title) links to **live demos** of each init starter under `/demos/<template>/` (the docs starter is this site).
 

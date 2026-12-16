@@ -18,3 +18,11 @@ export default defineConfig({
 ```
 
 For the synthetic Button fixture, `button.background` resolves to `#ffffff` in light mode and `#111111` in dark mode. The CSS variable is `--button-background`. A missing token stays missing. A missing optional file does not fail the build.
+
+## Expected output
+
+A version 1 manifest contributes token ids to the component exchange document. The Button fixture above is the checked example: light `#ffffff`, dark `#111111`, variable `--button-background`.
+
+## Limits
+
+The plugin does not publish a token website by itself. Pair it with the [component explorer](/guide/plugin-component-explorer) when a page should show the values. It does not certify contrast.

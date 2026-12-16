@@ -5,6 +5,7 @@ import { defineConfig } from "@kamod-ch/preactpress/config";
 import { analyticsPlugin } from "@preactpress/plugin-analytics";
 import { mermaidPlugin } from "@preactpress/plugin-mermaid";
 import { playgroundPlugin } from "@preactpress/plugin-playground";
+import { resolveOfficialDeploy } from "./deploy-target.ts";
 
 const officialSite =
   process.env.PREACTPRESS_OFFICIAL_SITE === "1" || process.env.PREACTPRESS_OFFICIAL_SITE === "true";
@@ -15,6 +16,7 @@ const demoVideoFile = path.resolve(
 const includeDemoVideo = officialSite && fs.existsSync(demoVideoFile);
 
 const includeMatomo = process.env.PREACTPRESS_INCLUDE_MATOMO === "true";
+const deploy = resolveOfficialDeploy();
 
 export default defineConfig({
   ...(process.env.PREACTPRESS_OUT_DIR ? { outDir: process.env.PREACTPRESS_OUT_DIR } : {}),
@@ -37,8 +39,22 @@ export default defineConfig({
   ],
   site: {
     title: "PreactPress",
-    description: "The documentation framework for Preact libraries, APIs, and AI coding agents",
-    url: "https://kamod-ch.github.io",
+    description: "Static documentation for TypeScript and Preact libraries.",
+    url: deploy.url,
+    ...(deploy.target === "origin" ? { base: deploy.base } : {}),
+  },
+  redirects: {
+    entries: {
+      "/preact-documentation-framework": "/guide/preact-documentation",
+      "/vitepress-alternative": "/guide/migration/vitepress",
+      "/storybook-alternative-preact": "/guide/plugin-component-explorer",
+      "/typescript-documentation-generator": "/guide/plugin-typedoc",
+      "/mdx-preact": "/guide/markdown-and-mdx",
+      "/openapi-documentation": "/guide/plugin-openapi",
+      "/ai-ready-documentation": "/guide/ai-coding-tools",
+      "/design-system-documentation": "/guide/plugin-design-manifest",
+      "/documentation-for-ai-agents": "/guide/plugin-mcp",
+    },
   },
   vite: {
     define: {
@@ -117,6 +133,7 @@ export default defineConfig({
               { text: "Configuration", link: "/guide/configuration" },
               { text: "AI-ready docs", link: "/guide/ai-coding-tools" },
               { text: "Plugins", link: "/guide/plugins" },
+              { text: "Plugin API", link: "/guide/plugin-api" },
               { text: "Plugin & theme gallery", link: "/guide/ecosystem" },
               { text: "Mermaid plugin", link: "/guide/plugin-mermaid" },
               { text: "Playground plugin", link: "/guide/plugin-playground" },
@@ -133,6 +150,7 @@ export default defineConfig({
               { text: "Advanced APIs", link: "/guide/advanced" },
               { text: "Content collections", link: "/guide/content-collections" },
               { text: "Custom themes", link: "/guide/custom-themes" },
+              { text: "Search intents", link: "/guide/search-intents" },
               { text: "Deploy", link: "/guide/deploy" },
             ],
           },

@@ -84,3 +84,21 @@ Reuse `ChangelogOfflineError`, `ChangelogRateLimitError` from `packages/plugin-c
 | Group-level GitLab releases | Require explicit `project` id     |
 
 **Migration:** All new fields optional; `provider: github` remains default.
+
+## 9. Remaining specification (not implemented)
+
+GitLab and Gitea stay out of `packages/plugin-changelog/src/providers`. The directory today exports `local`, `github`, and `changesets` only. The catalog lists both forges as planned and not installable.
+
+Input that a future provider would accept:
+
+```yaml
+changelog:
+  provider: gitlab
+  project: "group/docs"
+  baseUrl: https://gitlab.example/api/v4
+  tokenEnv: GITLAB_TOKEN
+```
+
+Fixture `releases-page-1.json` with `Link` or `X-Total-Pages: 2`, then page 2, must merge to two `RawChangelogRelease` rows in the order page 1 then page 2. A `304` with a stored body returns that body and does not replace the cache. A `403` throws the existing typed auth error and does not print the token. Offline mode with a fresh cache returns the cache. Offline mode with no cache throws `ChangelogOfflineError`.
+
+The same four cases apply to Gitea with `provider: gitea`, `owner`, `repo`, and `baseUrl: https://gitea.example/api/v1`. Pagination uses `page` and `limit` until a short page. These cases are the acceptance tests for a later change. They are not wired to a client in this release.

@@ -8,6 +8,26 @@ async function settle(page: import("@playwright/test").Page) {
   });
 }
 
+test("home page has one heading in light and dark", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "webkit-smoke");
+  for (const theme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await page.addInitScript((value) => {
+      localStorage.setItem("theme", value);
+      localStorage.setItem("preactpress-theme", value);
+    }, theme);
+    await page.goto("/");
+    await settle(page);
+    await expect(page.locator("h1:visible")).toHaveCount(1);
+    await expect(page.locator("main")).toHaveScreenshot(
+      `home-${testInfo.project.name}-${theme}.png`,
+      {
+        mask: [page.locator("video")],
+      },
+    );
+  }
+});
+
 test("guide page keeps a stable frame", async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.addInitScript(() => {

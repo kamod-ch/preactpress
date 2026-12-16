@@ -37,6 +37,12 @@ export type {
   RouteDefinition,
 } from "./pluginTypes.js";
 export { PluginError } from "./pluginTypes.js";
+export {
+  PLUGIN_API_VERSION,
+  PLUGIN_HOOK_MATRIX,
+  assertPluginCompatible,
+} from "./pluginLifecycle.js";
+export type { PluginHookPhase } from "./pluginLifecycle.js";
 export { examplePlugin, aiExportsPlugin, llmsTxtPlugin, redirectsPlugin } from "./plugins/index.js";
 
 export type UserConfigExport = UserConfig | (() => UserConfig | Promise<UserConfig>);

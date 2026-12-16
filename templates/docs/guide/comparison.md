@@ -7,6 +7,8 @@ description: How PreactPress compares to VitePress, Docusaurus, and Starlight
 
 PreactPress targets teams who document **Preact libraries and APIs** and want VitePress-style workflows with MDX, validation, and AI-ready exports.
 
+The tables below record component models and features that are documented for each tool. They are not measurements. This page does not quote timings, bundle sizes, or customer counts.
+
 ## At a glance
 
 |                      | PreactPress                       | VitePress         | Docusaurus              | Starlight               |

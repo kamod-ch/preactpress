@@ -77,7 +77,7 @@ export interface PreactPressPlugin {
 }
 ```
 
-Import the types from `@kamod-ch/preactpress/config` or `@kamod-ch/preactpress/plugin-testkit`.
+Import the types from `@kamod-ch/preactpress/config` or `@kamod-ch/preactpress/plugin-testkit`. The [plugin API](/guide/plugin-api) page is the dev, build, and check matrix.
 
 ## PluginContext
 

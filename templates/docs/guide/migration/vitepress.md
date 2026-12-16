@@ -76,3 +76,7 @@ preactpress migrate starlight    # planned
 ```
 
 The adapter architecture lives under `src/node/migrate/` in the PreactPress repository.
+
+## Limits
+
+The assistant copies and maps the areas in the table above. It does not reproduce a VitePress theme pixel for pixel, and this page does not report build-time or bundle-size measurements. Vue components in Markdown need a Preact rewrite. Docusaurus and Starlight adapters are named above and are not implemented.

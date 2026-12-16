@@ -1,18 +1,29 @@
-export interface EcosystemItem {
+export type CatalogKind = "plugin" | "theme" | "starter";
+export type CatalogAvailability = "official" | "external" | "experimental";
+export type CatalogStatus = "published" | "planned";
+
+export interface CatalogEntry {
+  id: string;
   name: string;
   package: string;
-  type: "plugin" | "theme" | "starter";
-  description: string;
-  repository: string;
-  documentation?: string;
-  author: string;
-  official: boolean;
-  tags: string[];
+  kind: CatalogKind;
+  availability: CatalogAvailability;
+  status: CatalogStatus;
+  installable: boolean;
+  summary: string;
+  coreVersions: string;
+  install: string | null;
+  documentation: string;
+  example: string;
+  source: string;
+  preview?: string;
 }
 
-/** Registry entries include a compatible PreactPress version range. */
-export interface EcosystemRegistryItem extends EcosystemItem {
-  preactpressVersion: string;
+export interface EcosystemCatalog {
+  generatedFrom: string;
+  entries: CatalogEntry[];
 }
 
-export type EcosystemTypeFilter = "all" | EcosystemItem["type"];
+export type CatalogKindFilter = "all" | CatalogKind;
+export type CatalogAvailabilityFilter = "all" | CatalogAvailability;
+export type CatalogStatusFilter = "all" | CatalogStatus;

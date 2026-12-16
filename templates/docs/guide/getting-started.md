@@ -22,9 +22,8 @@ You need:
 Start in an empty directory:
 
 ```bash
-mkdir my-site
-cd my-site
-pnpm dlx @kamod-ch/preactpress init
+pnpm dlx @kamod-ch/preactpress init my-guide --template guide
+cd my-guide
 pnpm install
 pnpm run dev
 ```
@@ -32,35 +31,30 @@ pnpm run dev
 With npm:
 
 ```bash
-mkdir my-site
-cd my-site
-npx @kamod-ch/preactpress init
+npx @kamod-ch/preactpress init my-guide --template guide
+cd my-guide
 npm install
 npm run dev
 ```
 
-Open **http://localhost:5173** to see the starter site.
+Open **http://localhost:5173** to see the slim guide starter.
 
 > **Note**
-> `preactpress init` copies the built-in starter template and writes `@kamod-ch/preactpress` to `devDependencies`. You do not need to install PreactPress separately before running the initializer.
+> `preactpress init --template guide` copies the slim starter and writes `@kamod-ch/preactpress` to `devDependencies`. The `default` template is still available with `preactpress init` and no `--template` flag. `preactpress init --template docs` copies this documentation website, which is larger than a new project needs.
 
-Not sure which starter to use? Compare all eleven official options on [Starter templates](/guide/templates).
+Not sure which starter to use? Compare all options on [Starter templates](/guide/templates).
 
 ## File structure
 
-After initialization, the project looks like this:
+After `init --template guide`, the project looks like this:
 
 ```text
-my-site/
+my-guide/
 ├── README.md
-├── index.html
 ├── index.md
+├── demo.mdx
 ├── guide/
-│   └── first-five-minutes.md
-├── markdown-examples.md
-├── interactive.mdx
-├── components/
-│   └── Counter.tsx
+│   └── getting-started.md
 └── .preactpress/
     └── config.ts
 ```
@@ -72,27 +66,20 @@ The `.preactpress` directory contains site configuration. Markdown and MDX files
 The starter config lives at `.preactpress/config.ts`:
 
 ```ts
-export default {
+import { defineConfig } from "@kamod-ch/preactpress/config";
+
+export default defineConfig({
   site: {
-    title: "My Docs",
-    description: "Short summary for search and social previews",
+    title: "Documentation",
+    description: "A short project guide.",
   },
   themeConfig: {
     nav: [
-      { text: "Home", link: "/" },
-      { text: "Guide", link: "/guide/what-is-preactpress" },
-    ],
-    sidebar: [
-      {
-        text: "Introduction",
-        items: [
-          { text: "What is PreactPress?", link: "/guide/what-is-preactpress" },
-          { text: "Getting Started", link: "/guide/getting-started" },
-        ],
-      },
+      { text: "Getting Started", link: "/guide/getting-started" },
+      { text: "MDX", link: "/demo" },
     ],
   },
-};
+});
 ```
 
 Use `site` for site-wide metadata and `themeConfig` for default-theme options such as logo (`logo: '/logo.svg'`), nav, sidebar, search, outline, footer, and edit links.
@@ -104,7 +91,7 @@ PreactPress uses file-based routing. By default, the source directory is the pro
 ```text
 index.md                  -> /
 guide/getting-started.md  -> /guide/getting-started
-interactive.mdx           -> /interactive
+demo.mdx                  -> /demo
 ```
 
 You can change the source directory with `srcDir`:

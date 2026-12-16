@@ -7,108 +7,211 @@ type TemplateCard = {
   id: string;
   name: string;
   useCase: string;
+  group: string | null;
   description: string;
   highlights: string[];
   command: string;
-  previewSrc: string;
+  previewSrc?: string;
+  demo: boolean;
 };
+
+const groups = ["Start a site", "Preact components", "Library and API", "Articles", "Help center"];
 
 const templates: TemplateCard[] = [
   {
     id: "docs",
     name: "Documentation",
     useCase: "Reference site",
+    group: "Start a site",
     description:
-      "The full reference starter used for this public demo — guides, examples, search, and i18n.",
-    highlights: ["Default docs theme", "Full guide + examples", "English / German locales"],
+      "The starter used for this public demo: guides, examples, search, and English / German locales.",
+    highlights: ["Default docs theme", "Guides and examples", "English / German locales"],
     command: "pnpm dlx @kamod-ch/preactpress init my-docs --template docs",
     previewSrc: "/templates/docs.webp",
+    demo: true,
   },
   {
-    id: "blog",
-    name: "Blog",
-    useCase: "Technical blog",
+    id: "guide",
+    name: "Guide",
+    useCase: "First project",
+    group: "Start a site",
+    description: "The slim starter: Getting Started, one MDX page, navigation, and local search.",
+    highlights: ["No marketing pages", "One MDX demo", "Local search"],
+    command: "pnpm dlx @kamod-ch/preactpress init my-guide --template guide",
+    demo: true,
+  },
+  {
+    id: "component-library",
+    name: "Component library",
+    useCase: "Preact components",
+    group: "Preact components",
     description:
-      "Editorial starter with RSS, tags, authors, reading time, and a content-loader home page.",
-    highlights: ["RSS + sitemap", "Tag + author pages", "Engineering blog theme"],
-    command: "pnpm dlx @kamod-ch/preactpress init my-blog --template blog",
-    previewSrc: "/templates/blog.webp",
+      "A small UI kit with the component explorer, token preview, and generated component routes.",
+    highlights: ["Component explorer", "Design tokens", "Prop search"],
+    command: "pnpm dlx @kamod-ch/preactpress init my-ui --template component-library",
+    demo: true,
   },
   {
     id: "product-docs",
     name: "Product docs",
     useCase: "Library / SDK",
-    description:
-      "Product and developer-library documentation with guides, concepts, FAQ, and changelog.",
-    highlights: ["Indigo SDK branding", "Install panel + version badge", "Edit on GitHub"],
+    group: "Library and API",
+    description: "Guides, concepts, FAQ, and changelog sections for a library or SDK.",
+    highlights: ["Install panel", "Changelog section", "Edit on GitHub"],
     command: "pnpm dlx @kamod-ch/preactpress init my-product --template product-docs",
     previewSrc: "/templates/product-docs.webp",
+    demo: true,
   },
   {
     id: "api-docs",
     name: "API reference",
-    useCase: "JS/TS API",
-    description:
-      "Scannable API pages with MDX components for signatures, parameters, and type definitions.",
-    highlights: ["Protocol theme", "OpenAPI + SDK MDX helpers", "Deep-link headings"],
+    useCase: "Library and API",
+    group: "Library and API",
+    description: "API pages with MDX sections for signatures, parameters, and types.",
+    highlights: ["OpenAPI-oriented pages", "MDX API helpers", "Heading links"],
     command: "pnpm dlx @kamod-ch/preactpress init my-api --template api-docs",
     previewSrc: "/templates/api-docs.webp",
+    demo: true,
   },
   {
-    id: "saas-docs",
-    name: "SaaS docs",
-    useCase: "Product + admin",
-    description:
-      "Landing page plus onboarding, billing, roles, integrations, API, and troubleshooting.",
-    highlights: ["Light product theme", "Workspace onboarding", "Admin role hints"],
-    command: "pnpm dlx @kamod-ch/preactpress init my-saas --template saas-docs",
-    previewSrc: "/templates/saas-docs.webp",
+    id: "blog",
+    name: "Blog",
+    useCase: "Articles",
+    group: "Articles",
+    description: "RSS, tags, authors, and reading time on the blog theme.",
+    highlights: ["RSS and sitemap", "Tag and author pages", "Reading time"],
+    command: "pnpm dlx @kamod-ch/preactpress init my-blog --template blog",
+    previewSrc: "/templates/blog.webp",
+    demo: true,
+  },
+  {
+    id: "magazine",
+    name: "Magazine",
+    useCase: "Articles",
+    group: "Articles",
+    description: "Editorial theme with article teasers and tag hubs.",
+    highlights: ["Article teasers", "Tag hubs", "Content loader home"],
+    command: "pnpm dlx @kamod-ch/preactpress init my-mag --template magazine",
+    previewSrc: "/templates/magazine.webp",
+    demo: true,
   },
   {
     id: "knowledge-base",
     name: "Knowledge base",
     useCase: "Help center",
-    description:
-      "Support-focused help center with search-first home, categories, and contact CTAs.",
-    highlights: ["Search-first home", "Category hubs", "Support contact CTAs"],
+    group: "Help center",
+    description: "Search-first home, categories, and contact CTAs.",
+    highlights: ["Search-first home", "Category hubs", "Contact CTAs"],
     command: "pnpm dlx @kamod-ch/preactpress init my-help --template knowledge-base",
     previewSrc: "/templates/knowledge-base.webp",
+    demo: true,
+  },
+  {
+    id: "saas-docs",
+    name: "SaaS docs",
+    useCase: "Help center",
+    group: "Help center",
+    description: "Onboarding, billing, roles, and troubleshooting pages.",
+    highlights: ["Onboarding flow", "Admin role hints", "Troubleshooting"],
+    command: "pnpm dlx @kamod-ch/preactpress init my-saas --template saas-docs",
+    previewSrc: "/templates/saas-docs.webp",
+    demo: true,
   },
   {
     id: "hono",
     name: "Product + Docs",
-    useCase: "Marketing + docs",
-    description:
-      "A polished marketing landing page paired with a focused documentation area and custom theme.",
-    highlights: ["Custom Preact theme", "Product landing + docs", "Built-in i18n demo"],
+    useCase: "More starters",
+    group: null,
+    description: "A marketing landing page paired with a documentation area.",
+    highlights: ["Custom layout", "Landing plus docs", "Locale demo"],
     command: "pnpm dlx @kamod-ch/preactpress init my-site --template hono",
     previewSrc: "/templates/hono.webp",
-  },
-  {
-    id: "magazine",
-    name: "Magazine",
-    useCase: "Editorial",
-    description:
-      "A custom editorial theme for articles, tags, and content-heavy sites with teaser grids.",
-    highlights: ["Custom magazine theme", "Article teasers + tags", "Content loader home"],
-    command: "pnpm dlx @kamod-ch/preactpress init my-mag --template magazine",
-    previewSrc: "/templates/magazine.webp",
+    demo: true,
   },
   {
     id: "default",
     name: "Minimal",
-    useCase: "Quick start",
-    description:
-      "The smallest starter: a home page, an about page, and one guide — no custom theme.",
-    highlights: ["Default docs theme", "Tiny file tree", "Fastest way to try PreactPress"],
+    useCase: "More starters",
+    group: null,
+    description: "Home, about, and one guide on the default theme.",
+    highlights: ["Default theme", "Short file tree"],
     command: "pnpm dlx @kamod-ch/preactpress init my-site",
     previewSrc: "/templates/default.webp",
+    demo: true,
+  },
+  {
+    id: "versions",
+    name: "Versions",
+    useCase: "More starters",
+    group: null,
+    description:
+      "Multi-version documentation. There is no separate live demo build for this starter.",
+    highlights: ["Version switcher", "Current and archived"],
+    command: "pnpm dlx @kamod-ch/preactpress init my-versions --template versions",
+    demo: false,
+  },
+  {
+    id: "monorepo",
+    name: "Monorepo",
+    useCase: "More starters",
+    group: null,
+    description:
+      "Docs inside a pnpm workspace. There is no separate live demo build for this starter.",
+    highlights: ["Workspace packages", "Shared docs site"],
+    command: "pnpm dlx @kamod-ch/preactpress init my-monorepo --template monorepo",
+    demo: false,
   },
 ];
 
-function liveDemoHref(templateId: string): string {
-  if (templateId === "docs") return siteHref("/");
-  return siteHref(`/demos/${templateId}/`);
+function liveDemoHref(template: TemplateCard): string {
+  if (!template.demo) return siteHref("/guide/templates");
+  if (template.id === "docs") return siteHref("/");
+  return siteHref(`/demos/${template.id}/`);
+}
+
+function TemplateCardView({ template }: { template: TemplateCard }) {
+  return (
+    <article class="pp-mkt-card pp-mkt-template" key={template.id}>
+      {template.previewSrc ? (
+        <a
+          class="pp-mkt-template-preview-link"
+          href={liveDemoHref(template)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            class="pp-mkt-template-preview"
+            src={siteHref(template.previewSrc)}
+            alt={`${template.name} starter preview`}
+            loading="lazy"
+            width={640}
+            height={400}
+          />
+        </a>
+      ) : null}
+      <div class="pp-mkt-template-body">
+        <p class="pp-mkt-template-tag">{template.useCase}</p>
+        <h3>{template.name}</h3>
+        <p>{template.description}</p>
+        <ul class="pp-mkt-template-highlights">
+          {template.highlights.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="pp-mkt-template-actions">
+        <CopyableCommand command={template.command} />
+        <a
+          class="pp-mkt-template-demo"
+          href={liveDemoHref(template)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {template.demo ? "Open live demo →" : "Read the template guide →"}
+        </a>
+      </div>
+    </article>
+  );
 }
 
 export default function TemplateGallery() {
@@ -117,53 +220,32 @@ export default function TemplateGallery() {
       <div class="pp-mkt-section-heading">
         <p class="pp-mkt-eyebrow">Template gallery</p>
         <h2 id="templates-title">Start with the shape of site you need</h2>
+        <p>Five use cases are grouped below. The remaining starters stay in the gallery.</p>
         <p>
           <a class="pp-mkt-section-link" href={siteHref("/guide/templates")}>
             Compare all templates →
           </a>
         </p>
       </div>
+      {groups.map((group) => (
+        <div key={group}>
+          <h3>{group}</h3>
+          <div class="pp-mkt-card-grid pp-mkt-card-grid-starters">
+            {templates
+              .filter((template) => template.group === group)
+              .map((template) => (
+                <TemplateCardView key={template.id} template={template} />
+              ))}
+          </div>
+        </div>
+      ))}
+      <h3>More starters</h3>
       <div class="pp-mkt-card-grid pp-mkt-card-grid-starters">
-        {templates.map((template) => (
-          <article class="pp-mkt-card pp-mkt-template" key={template.id}>
-            <a
-              class="pp-mkt-template-preview-link"
-              href={liveDemoHref(template.id)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img
-                class="pp-mkt-template-preview"
-                src={siteHref(template.previewSrc)}
-                alt={`${template.name} starter preview`}
-                loading="lazy"
-                width={640}
-                height={400}
-              />
-            </a>
-            <div class="pp-mkt-template-body">
-              <p class="pp-mkt-template-tag">{template.useCase}</p>
-              <h3>{template.name}</h3>
-              <p>{template.description}</p>
-              <ul class="pp-mkt-template-highlights">
-                {template.highlights.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div class="pp-mkt-template-actions">
-              <CopyableCommand command={template.command} />
-              <a
-                class="pp-mkt-template-demo"
-                href={liveDemoHref(template.id)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open live demo →
-              </a>
-            </div>
-          </article>
-        ))}
+        {templates
+          .filter((template) => template.group === null)
+          .map((template) => (
+            <TemplateCardView key={template.id} template={template} />
+          ))}
       </div>
     </section>
   );

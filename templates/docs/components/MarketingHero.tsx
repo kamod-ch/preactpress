@@ -6,8 +6,23 @@ const demoVideo = import.meta.env.VITE_PREACTPRESS_DEMO_VIDEO as string | undefi
 const demoVideoSrc = demoVideo ? siteHref(demoVideo) : "";
 
 const actions = [
-  { text: "Get started", href: "/guide/getting-started", theme: "brand" },
-  { text: "View demo", href: "#interactive-demo", theme: "alt" },
+  {
+    text: "Get started",
+    href: "/guide/getting-started",
+    theme: "brand",
+    event: "install",
+  },
+  {
+    text: "Try in browser",
+    href: "/examples/playground",
+    theme: "alt",
+    event: "example",
+  },
+  {
+    text: "Component explorer",
+    href: "/guide/plugin-component-explorer",
+    theme: "ghost",
+  },
   {
     text: "GitHub",
     href: "https://github.com/kamod-ch/preactpress",
@@ -21,17 +36,16 @@ export default function MarketingHero() {
     <section class="pp-mkt-hero" aria-labelledby="preactpress-hero-title">
       <div class="pp-mkt-hero-copy">
         <p class="pp-mkt-eyebrow">PreactPress</p>
-        <h1 id="preactpress-hero-title">
-          The documentation framework for Preact libraries, APIs, and AI coding agents
-        </h1>
+        <h1 id="preactpress-hero-title">Build documentation that understands your code.</h1>
         <p class="pp-mkt-hero-lead">
-          Ship library docs with MDX, TypeDoc, live playgrounds, validation, and AI-ready exports —
-          all static, all Preact.
+          Write a Preact component once. The page renders it, the props stay in the source, and the
+          markdown export keeps a static stand-in for agents.
         </p>
         <div class="pp-mkt-actions">
           {actions.map((action) => (
             <a
               class={`pp-mkt-button pp-mkt-button-${action.theme}`}
+              data-pp-event={"event" in action ? action.event : undefined}
               href={siteHref(action.href)}
               key={action.text}
               rel={action.external ? "noopener noreferrer" : undefined}

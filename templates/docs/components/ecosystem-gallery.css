@@ -213,8 +213,14 @@
   color: var(--pp-text);
 }
 
-.pp-eco-card-meta dd {
-  margin: 2px 0 0;
+.pp-eco-badge-planned,
+.pp-eco-badge-experimental {
+  background: transparent;
+}
+
+.pp-eco-planned {
+  margin: 12px 0 0;
+  color: var(--pp-muted);
 }
 
 .pp-eco-card-meta code {

@@ -15,10 +15,15 @@ test("landing links honor the site base without a SPA fallback", async ({ page, 
     "href",
     `${prefix}/guide/getting-started`,
   );
-  await expect(page.getByRole("link", { name: "View demo" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Try in browser" })).toHaveAttribute(
     "href",
-    "#interactive-demo",
+    `${prefix}/examples/playground`,
   );
+  await expect(page.locator("h1:visible")).toHaveCount(1);
+  await expect(page.locator("h1:visible")).toHaveText(
+    "Build documentation that understands your code.",
+  );
+  await expect(page).toHaveTitle(/documentation that understands your code/);
 
   for (const target of targets) {
     const href = `${prefix}${target.path}`;
@@ -67,4 +72,21 @@ test("landing links honor the site base without a SPA fallback", async ({ page, 
     const media = await page.request.get(src ?? "");
     expect(media.status()).toBe(200);
   }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(new URL("guide/ecosystem", baseURL ?? "http://127.0.0.1:4173/").toString());
+  const search = page.getByRole("searchbox", { name: "Search plugins, themes, and starters" });
+  await expect(search).toBeVisible();
+  await page.getByRole("button", { name: "Plugins", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Plugins", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Planned", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#gitlab-changelog")).toBeVisible();
+  await expect(page.locator("#gitlab-changelog")).toContainText("Planned. Not installable");
+  const card = await page.locator("#gitlab-changelog").boundingBox();
+  expect(card?.width ?? 0).toBeLessThanOrEqual(390);
 });

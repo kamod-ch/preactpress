@@ -1,27 +1,12 @@
 /** @jsx h */
 import { h } from "preact";
+import { siteHref } from "./siteHref.ts";
 
 const products = [
-  {
-    product: "PreactPress",
-    components: "Preact + MDX",
-    focus: "Preact documentation",
-  },
-  {
-    product: "VitePress",
-    components: "Vue",
-    focus: "Vue documentation",
-  },
-  {
-    product: "Docusaurus",
-    components: "React",
-    focus: "Large documentation portals",
-  },
-  {
-    product: "Starlight",
-    components: "Astro",
-    focus: "Cross-framework content sites",
-  },
+  { product: "PreactPress", components: "Preact + MDX" },
+  { product: "VitePress", components: "Vue" },
+  { product: "Docusaurus", components: "React" },
+  { product: "Starlight", components: "Astro" },
 ];
 
 export default function ComparisonTable() {
@@ -29,10 +14,11 @@ export default function ComparisonTable() {
     <section class="pp-mkt-section" aria-labelledby="comparison-title">
       <div class="pp-mkt-section-heading">
         <p class="pp-mkt-eyebrow">Comparison</p>
-        <h2 id="comparison-title">Pick the documentation tool that matches your stack</h2>
+        <h2 id="comparison-title">Component model</h2>
         <p>
-          Each tool has a clear audience. PreactPress is for teams that want documentation built
-          around Preact and MDX.
+          The column records the UI library each project documents with. It is not a benchmark. The{" "}
+          <a href={siteHref("/guide/comparison")}>comparison guide</a> lists documented features the
+          same way.
         </p>
       </div>
       <div class="pp-mkt-table-wrap">
@@ -41,7 +27,6 @@ export default function ComparisonTable() {
             <tr>
               <th scope="col">Product</th>
               <th scope="col">Components</th>
-              <th scope="col">Best for</th>
             </tr>
           </thead>
           <tbody>
@@ -49,7 +34,6 @@ export default function ComparisonTable() {
               <tr key={product.product}>
                 <th scope="row">{product.product}</th>
                 <td>{product.components}</td>
-                <td>{product.focus}</td>
               </tr>
             ))}
           </tbody>
