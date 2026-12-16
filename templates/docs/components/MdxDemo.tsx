@@ -245,6 +245,23 @@ export default function MdxDemo() {
           </article>
         </div>
       </div>
+      <div class="pp-mkt-demo-facts">
+        <h3>Props on Counter</h3>
+        <p>
+          <code>templates/docs/components/Counter.tsx</code> exports{" "}
+          <code>Counter({"{ initial = 0 }: { initial?: number }"})</code>. <code>initial</code> is
+          an optional number and defaults to 0. The rendered example passes <code>3</code>.
+        </p>
+        <h3>Markdown export</h3>
+        <p>
+          With no component renderer, the AI markdown walk keeps the component name. The export of{" "}
+          <code>{"<Counter initial={3} />"}</code> is the line below. Numeric props are not copied
+          unless a plugin such as component reference replaces the node.
+        </p>
+        <pre>
+          <code>Counter</code>
+        </pre>
+      </div>
     </section>
   );
 }

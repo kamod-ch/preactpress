@@ -1,0 +1,47 @@
+[
+  {
+    "route": "/preact-documentation-framework",
+    "target": "/guide/preact-documentation",
+    "status": "published"
+  },
+  {
+    "route": "/vitepress-alternative",
+    "target": "/guide/migration/vitepress",
+    "status": "published"
+  },
+  {
+    "route": "/storybook-alternative-preact",
+    "target": "/guide/plugin-component-explorer",
+    "status": "published"
+  },
+  {
+    "route": "/typescript-documentation-generator",
+    "target": "/guide/plugin-typedoc",
+    "status": "published"
+  },
+  {
+    "route": "/mdx-preact",
+    "target": "/guide/markdown-and-mdx",
+    "status": "published"
+  },
+  {
+    "route": "/openapi-documentation",
+    "target": "/guide/plugin-openapi",
+    "status": "published"
+  },
+  {
+    "route": "/ai-ready-documentation",
+    "target": "/guide/ai-coding-tools",
+    "status": "published"
+  },
+  {
+    "route": "/design-system-documentation",
+    "target": "/guide/plugin-design-manifest",
+    "status": "published"
+  },
+  {
+    "route": "/documentation-for-ai-agents",
+    "target": "/guide/plugin-mcp",
+    "status": "published"
+  }
+]

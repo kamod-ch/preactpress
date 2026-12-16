@@ -1,37 +1,26 @@
 /** @jsx h */
 import { h } from "preact";
+import { siteHref } from "./siteHref.ts";
 
 const references = [
   {
-    name: "Otok",
+    name: "This documentation site",
+    description: "Built from templates/docs in the PreactPress repository.",
+    href: "/guide/what-is-preactpress",
+    external: false,
+  },
+  {
+    name: "Kamod UI docs",
     description:
-      "A server-first full-stack framework on Hono and Preact, with documentation built in PreactPress.",
-    href: "https://kamod-ch.github.io/otok/",
+      "The docs package in the Kamod UI workspace depends on @kamod-ch/preactpress and runs preactpress build. This page does not claim a live-site audit.",
+    href: "https://github.com/kamod-ch/kamod-ui",
+    external: true,
   },
   {
-    name: "Kamod UI",
-    description: "Preact + Tailwind components that can be documented and demonstrated with MDX.",
-    href: "https://ui.kamod.ch/",
-  },
-  {
-    name: "Kamod Icons",
-    description: "A lightweight, tree-shakeable SVG icon library for Preact apps.",
-    href: "https://github.com/kamod-ch/kamod-icons",
-  },
-  {
-    name: "Kamod Hooks",
-    description: "A Preact hooks library with documentation built around the same tooling stack.",
-    href: "https://github.com/kamod-ch/kamod-hooks",
-  },
-  {
-    name: "Syncding",
-    description: "Secure file sync and snapshot recovery between your devices and servers.",
-    href: "https://www.syncding.com/",
-  },
-  {
-    name: "More Kamod projects",
-    description: "Additional open-source projects from Kamod GmbH.",
-    href: "https://github.com/kamod-ch",
+    name: "PreactPress repository",
+    description: "Source, issues, and the starter templates.",
+    href: "https://github.com/kamod-ch/preactpress",
+    external: true,
   },
 ];
 
@@ -40,20 +29,19 @@ export default function References() {
     <section class="pp-mkt-section pp-mkt-references" aria-labelledby="references-title">
       <div class="pp-mkt-section-heading">
         <p class="pp-mkt-eyebrow">References</p>
-        <h2 id="references-title">Used in real Kamod projects</h2>
+        <h2 id="references-title">Where this repository can show its own use</h2>
         <p>
-          PreactPress is not only a starter. It is used across Kamod documentation and open-source
-          projects.
+          Only projects checked in this workspace are listed. Other sites are not implied customers.
         </p>
       </div>
       <div class="pp-mkt-reference-list">
         {references.map((reference) => (
           <a
             class="pp-mkt-reference"
-            href={reference.href}
+            href={reference.external ? reference.href : siteHref(reference.href)}
             key={reference.name}
-            rel="noopener noreferrer"
-            target="_blank"
+            rel={reference.external ? "noopener noreferrer" : undefined}
+            target={reference.external ? "_blank" : undefined}
           >
             <span>
               <strong>{reference.name}</strong>

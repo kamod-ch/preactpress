@@ -24,6 +24,19 @@ Never commit production credentials.
 
 Raw HTML is disabled by default. Enable `markdown.html` only when every author is trusted.
 
+## Expected markdown export
+
+`<Counter initial={3} />` renders in the browser. The AI markdown fallback for that unknown component is the single line `Counter`. Children and `https://` attributes are kept. Expression props are not.
+
+## Limits
+
+MDX runs in the documentation build. It is not a general application bundler. Interactive state does not appear in `llms.txt`.
+
+## Related
+
+- [Preact documentation](/guide/preact-documentation)
+- [Live playground](/examples/playground)
+
 ## MDX
 
 ```mdx

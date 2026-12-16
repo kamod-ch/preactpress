@@ -30,6 +30,30 @@ The preview server serves the built output at **http://localhost:4173** by defau
 
 Set `site.url` before publishing. PreactPress uses it for canonical URLs, Open Graph metadata, `sitemap.xml`, and `robots.txt`.
 
+## GitHub Pages and a future origin
+
+The published site stays on GitHub Pages. `templates/docs` reads `PREACTPRESS_DEPLOY_TARGET`:
+
+| Value            | Host                          | Base                        | When                                                                                         |
+| ---------------- | ----------------------------- | --------------------------- | -------------------------------------------------------------------------------------------- |
+| unset or `pages` | `https://kamod-ch.github.io`  | pass `--base /preactpress/` | Current production. This is the default.                                                     |
+| `origin`         | `https://preactpress.example` | `/`                         | Local check only. `preactpress.example` is a reserved example name, not a registered domain. |
+
+```bash
+node ./bin/preactpress.mjs build templates/docs --base /preactpress/
+PREACTPRESS_DEPLOY_TARGET=origin node ./bin/preactpress.mjs build templates/docs --base /
+```
+
+Live template demos use the same base. `node ./scripts/build-template-demos.mjs --out templates/docs/dist --pages-base /preactpress/` writes `/preactpress/demos/<id>/`. With `--pages-base /` the demos are `/demos/<id>/`.
+
+Fallback: unset `PREACTPRESS_DEPLOY_TARGET` and deploy the Pages build again. GitHub Pages will not 301 `kamod-ch.github.io/preactpress` to another host. That redirect has to live on a host you control. The static build can only emit the canonical URLs for the host it was given.
+
+Domain notes that do not register or change DNS: [design/custom-domain.md](https://github.com/kamod-ch/preactpress/blob/main/design/custom-domain.md).
+
+## Site URL shape
+
+The block below is the general shape. The official docs config uses the table above instead of hard-coding a new domain.
+
 ```ts
 export default {
   site: {

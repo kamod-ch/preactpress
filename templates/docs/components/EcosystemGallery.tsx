@@ -2,42 +2,102 @@
 import { h } from "preact";
 import { useMemo, useState } from "preact/hooks";
 import CopyableCommand from "./CopyableCommand.tsx";
+import catalog from "../data/ecosystem-catalog.json";
+import type {
+  CatalogAvailabilityFilter,
+  CatalogEntry,
+  CatalogKindFilter,
+  CatalogStatusFilter,
+} from "../data/ecosystem.types.ts";
 import "./ecosystem-gallery.css";
-import { allTags, ecosystemRegistry, installCommand } from "../data/ecosystem-registry.ts";
-import type { EcosystemTypeFilter } from "../data/ecosystem.types.ts";
 
-const typeLabels: Record<EcosystemTypeFilter, string> = {
+const entries = catalog.entries as CatalogEntry[];
+
+const kindFilters: CatalogKindFilter[] = ["all", "plugin", "theme", "starter"];
+const availabilityFilters: CatalogAvailabilityFilter[] = [
+  "all",
+  "official",
+  "experimental",
+  "external",
+];
+const statusFilters: CatalogStatusFilter[] = ["all", "published", "planned"];
+
+const labels = {
   all: "All",
   plugin: "Plugins",
   theme: "Themes",
   starter: "Starters",
+  official: "Official",
+  experimental: "Experimental",
+  external: "External",
+  published: "Published",
+  planned: "Planned",
 };
 
-const typeFilters: EcosystemTypeFilter[] = ["all", "plugin", "theme", "starter"];
-
-function matchesSearch(query: string, item: (typeof ecosystemRegistry)[number]): boolean {
+function matchesSearch(query: string, item: CatalogEntry): boolean {
   if (!query) return true;
-  const haystack = [item.name, item.package, item.description, item.author, item.tags.join(" ")]
+  return [item.name, item.package, item.summary, item.id, item.availability, item.status]
     .join(" ")
-    .toLowerCase();
-  return haystack.includes(query);
+    .toLowerCase()
+    .includes(query);
+}
+
+function CatalogLink({ href, children }: { href: string; children: string }) {
+  const external = href.startsWith("https://");
+  return (
+    <a
+      href={href}
+      rel={external ? "noreferrer" : undefined}
+      target={external ? "_blank" : undefined}
+    >
+      {children}
+    </a>
+  );
+}
+
+function FilterGroup<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: T[];
+  onChange: (next: T) => void;
+}) {
+  return (
+    <div class="pp-eco-filters" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option}
+          type="button"
+          class={`pp-eco-filter-btn${value === option ? " pp-eco-filter-btn-active" : ""}`}
+          aria-pressed={value === option}
+          onClick={() => onChange(option)}
+        >
+          {labels[option as keyof typeof labels]}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export default function EcosystemGallery() {
   const [query, setQuery] = useState("");
-  const [typeFilter, setTypeFilter] = useState<EcosystemTypeFilter>("all");
-  const [activeTag, setActiveTag] = useState<string | null>(null);
-
-  const tags = useMemo(() => allTags(ecosystemRegistry), []);
+  const [kind, setKind] = useState<CatalogKindFilter>("all");
+  const [availability, setAvailability] = useState<CatalogAvailabilityFilter>("all");
+  const [status, setStatus] = useState<CatalogStatusFilter>("all");
 
   const filtered = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    return ecosystemRegistry.filter((item) => {
-      if (typeFilter !== "all" && item.type !== typeFilter) return false;
-      if (activeTag && !item.tags.includes(activeTag)) return false;
-      return matchesSearch(normalizedQuery, item);
+    const normalized = query.trim().toLowerCase();
+    return entries.filter((item) => {
+      if (kind !== "all" && item.kind !== kind) return false;
+      if (availability !== "all" && item.availability !== availability) return false;
+      if (status !== "all" && item.status !== status) return false;
+      return matchesSearch(normalized, item);
     });
-  }, [query, typeFilter, activeTag]);
+  }, [query, kind, availability, status]);
 
   return (
     <div class="pp-eco-gallery">
@@ -49,78 +109,49 @@ export default function EcosystemGallery() {
           id="pp-eco-search"
           class="pp-eco-search"
           type="search"
-          placeholder="Search by name, package, tag, or description…"
+          placeholder="Search by name, package, or description"
           value={query}
           onInput={(event) => setQuery((event.currentTarget as HTMLInputElement).value)}
           autoComplete="off"
         />
-
-        <div class="pp-eco-filters" role="group" aria-label="Filter by type">
-          {typeFilters.map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              class={`pp-eco-filter-btn${typeFilter === filter ? " pp-eco-filter-btn-active" : ""}`}
-              aria-pressed={typeFilter === filter}
-              onClick={() => setTypeFilter(filter)}
-            >
-              {typeLabels[filter]}
-            </button>
-          ))}
-        </div>
-
-        {tags.length > 0 ? (
-          <div class="pp-eco-tags" role="group" aria-label="Filter by tag">
-            <button
-              type="button"
-              class={`pp-eco-tag-btn${activeTag === null ? " pp-eco-tag-btn-active" : ""}`}
-              aria-pressed={activeTag === null}
-              onClick={() => setActiveTag(null)}
-            >
-              All tags
-            </button>
-            {tags.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                class={`pp-eco-tag-btn${activeTag === tag ? " pp-eco-tag-btn-active" : ""}`}
-                aria-pressed={activeTag === tag}
-                onClick={() => setActiveTag((current) => (current === tag ? null : tag))}
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
-        ) : null}
+        <FilterGroup label="Filter by kind" value={kind} options={kindFilters} onChange={setKind} />
+        <FilterGroup
+          label="Filter by availability"
+          value={availability}
+          options={availabilityFilters}
+          onChange={setAvailability}
+        />
+        <FilterGroup
+          label="Filter by status"
+          value={status}
+          options={statusFilters}
+          onChange={setStatus}
+        />
       </div>
 
       <p class="pp-eco-meta" aria-live="polite">
-        Showing {filtered.length} of {ecosystemRegistry.length} entries
+        Showing {filtered.length} of {entries.length} entries
       </p>
 
       <div class="pp-eco-grid">
         {filtered.length === 0 ? (
-          <p class="pp-eco-empty">No entries match your filters. Try another search or tag.</p>
+          <p class="pp-eco-empty">No entries match your filters.</p>
         ) : (
           filtered.map((item) => (
-            <article class="pp-eco-card" key={item.package}>
+            <article class="pp-eco-card" id={item.id} key={item.id}>
               <div class="pp-eco-card-body">
                 <div class="pp-eco-card-head">
-                  <h3>{item.name}</h3>
-                  {item.official ? <span class="pp-eco-badge">Official</span> : null}
+                  <h3>
+                    <a href={`#${item.id}`}>{item.name}</a>
+                  </h3>
+                  <span class={`pp-eco-badge pp-eco-badge-${item.availability}`}>
+                    {item.availability}
+                  </span>
+                  <span class={`pp-eco-badge pp-eco-badge-${item.status}`}>{item.status}</span>
                 </div>
-                <p class="pp-eco-type">{typeLabels[item.type]}</p>
-                <p>{item.description}</p>
-                <ul class="pp-eco-card-tags" aria-label="Tags">
-                  {item.tags.map((tag) => (
-                    <li key={tag}>{tag}</li>
-                  ))}
-                </ul>
+                <p class="pp-eco-type">{labels[item.kind]}</p>
+                <p>{item.summary}</p>
                 <dl class="pp-eco-card-meta">
-                  <div>
-                    <dt>Author</dt>
-                    <dd>{item.author}</dd>
-                  </div>
                   <div>
                     <dt>Package</dt>
                     <dd>
@@ -130,57 +161,59 @@ export default function EcosystemGallery() {
                   <div>
                     <dt>PreactPress</dt>
                     <dd>
-                      <code>{item.preactpressVersion}</code>
+                      <code>{item.coreVersions}</code>
                     </dd>
                   </div>
                 </dl>
               </div>
-
               <div class="pp-eco-card-links">
-                <a href={item.repository} target="_blank" rel="noreferrer">
-                  Repository ↗
-                </a>
-                {item.documentation ? <a href={item.documentation}>Documentation</a> : null}
+                <CatalogLink href={item.documentation}>Documentation</CatalogLink>
+                <CatalogLink href={item.example}>Example</CatalogLink>
+                <CatalogLink href={item.source}>Source</CatalogLink>
+                {item.preview ? <CatalogLink href={item.preview}>Theme preview</CatalogLink> : null}
               </div>
-
-              <CopyableCommand command={installCommand(item)} />
+              {item.installable && item.install ? (
+                <CopyableCommand command={item.install} />
+              ) : item.status === "planned" ? (
+                <p class="pp-eco-planned">Planned. Not installable, and not a published package.</p>
+              ) : (
+                <p class="pp-eco-planned">
+                  Included with PreactPress. There is no separate package to install.
+                </p>
+              )}
             </article>
           ))
         )}
       </div>
 
       <section class="pp-eco-guidelines" aria-labelledby="ecosystem-guidelines">
-        <h2 id="ecosystem-guidelines">Submission guidelines</h2>
+        <h2 id="ecosystem-guidelines">Add an entry</h2>
         <p>
-          The gallery is a static registry in the PreactPress repository — there is no external
-          package index or central registry service.
+          The directory is generated from workspace <code>package.json</code> files and curated
+          fields in <code>scripts/ecosystem-catalog.mjs</code>. Catalog cards do not load
+          third-party scripts.
         </p>
         <ol>
           <li>
-            Fork{" "}
-            <a href="https://github.com/kamod-ch/preactpress" target="_blank" rel="noreferrer">
-              kamod-ch/preactpress
-            </a>{" "}
-            and add your entry to <code>templates/docs/data/ecosystem-registry.ts</code>.
+            Add a public package under <code>packages/</code> with{" "}
+            <code>peerDependencies["@kamod-ch/preactpress"]</code>, or add a planned entry with{" "}
+            <code>installable: false</code>.
           </li>
           <li>
-            Include a public repository URL, a short description, tags, the compatible PreactPress
-            version range, and an author name or organization.
+            Set <code>id</code>, <code>documentation</code>, <code>example</code>, and{" "}
+            <code>availability</code> (<code>official</code>, <code>external</code>, or{" "}
+            <code>experimental</code>).
           </li>
           <li>
-            Plugins should publish to npm under your scope or <code>@preactpress/*</code> for
-            official packages. Themes and starters should be reproducible with{" "}
-            <code>preactpress init</code> or documented theme setup.
+            Documentation and example links are a site path that exists under{" "}
+            <code>templates/docs</code>, or an <code>https://</code> URL. <code>javascript:</code>{" "}
+            URLs are rejected.
           </li>
           <li>
-            Set <code>official: true</code> only for packages maintained in the PreactPress
-            monorepo. Community entries use <code>official: false</code>.
+            Run <code>node ./scripts/ecosystem-catalog.mjs</code>.{" "}
+            <code>node ./scripts/ecosystem-catalog.mjs --check</code> fails when the JSON is stale,
+            an id is duplicated, or a publishable plugin is missing.
           </li>
-          <li>
-            Link to documentation when available — either a guide page in your repo or an external
-            docs site.
-          </li>
-          <li>Open a pull request with a screenshot or short note on how you tested the entry.</li>
         </ol>
       </section>
     </div>

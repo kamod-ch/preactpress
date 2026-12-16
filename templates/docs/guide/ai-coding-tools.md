@@ -158,6 +158,10 @@ Custom themes can reuse `pageMarkdownForCopy()` from `@kamod-ch/preactpress/shar
 
 Set `ai: false` to disable all AI exports.
 
+## Limits
+
+Exports are static files from the build. They do not call a model. Draft pages are omitted. `chunks` is reserved and does not write JSONL. An MCP client is a separate optional package: [MCP plugin](/guide/plugin-mcp).
+
 ## Using exports with AI tools
 
 - Point agents at `https://your-site/llms.txt` as the canonical documentation entry.

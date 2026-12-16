@@ -48,3 +48,11 @@ The MVP documents endpoints only. A future API explorer can plug in via `OpenApi
 ## Package
 
 See [`packages/plugin-openapi`](https://github.com/kamod-ch/preactpress/tree/main/packages/plugin-openapi) for options, architecture notes, and tests.
+
+## Expected output
+
+For a local OpenAPI file, the build adds an overview, tag pages, endpoint pages, and schema pages under the configured `route`. The docs site does not ship a sample spec, so this guide does not embed a generated operation list.
+
+## Limits
+
+Remote URLs are fetched only when the config passes a URL object. The package does not provide a hosted API portal. The interactive explorer mentioned above is not implemented.

@@ -58,6 +58,11 @@ export interface PreactPressPlugin {
    * Plugin option changes are invisible unless this key or the plugin name changes.
    */
   cacheKey?: string;
+  /**
+   * Plugin API this package was written for.
+   * Omit it, or set `1`, on PreactPress 3.x. Any other number fails config load.
+   */
+  api?: number;
 
   config?(
     config: UserConfig,

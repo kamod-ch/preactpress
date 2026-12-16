@@ -83,3 +83,25 @@ Precompute pattern trie sorted by specificity; match each content route once at 
 | Case sensitivity                   | Lowercase normalize like today               |
 
 **Rejected alternatives:** full regex, middleware hooks at runtime, Netlify-only syntax without escaping rules.
+
+## 11. Remaining specification (not implemented)
+
+`src/shared/rewrites.ts` accepts an exact map. `applyRouteRewrites({ "/docs": "/guide" })` aliases `/docs` to the file for `/guide`. A missing source throws `rewrite source route not found`. A second file already on the alias throws `rewrite collision`. Those three cases are covered by `tests/rewrites.test.ts`.
+
+Patterns are not parsed. This input is rejected by the current exact-map types and must not be treated as implemented:
+
+```ts
+rewrites: { "/blog/:year/:slug": "/posts/:year/:slug" }
+```
+
+Expected behavior when a later change adds `pattern` entries, and not before:
+
+| Input                                                   | Routes present     | Result                                          |
+| ------------------------------------------------------- | ------------------ | ----------------------------------------------- |
+| exact `/docs` → `/guide` and pattern `/docs` → `/other` | `/guide`, `/other` | `/docs` stays on `/guide` because exact wins    |
+| two patterns of equal specificity for `/a/:id`          | one target each    | build error, same class as `duplicate-redirect` |
+| pattern `/guide/:slug` → `/de/guide/:slug` with locales | `/de/guide/start`  | match is scoped to the locale root and `base`   |
+| pattern `/old` → `/missing`                             | no `/missing`      | `preactpress check` error                       |
+| pattern `/a` → `/b` and `/b` → `/a`                     | both pages         | loop error after substitution                   |
+
+Redirects stay a separate list. A rewrite changes the generated path. A redirect emits `_redirects` or an HTML fallback. A pattern must not silently become an HTTP redirect.

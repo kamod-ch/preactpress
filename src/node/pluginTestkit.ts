@@ -2,12 +2,16 @@ import { createLogger } from "vite";
 import type { PageView } from "../client/types.js";
 import type { ResolvedConfig, UserConfig } from "./siteConfig.js";
 import {
+  applyPluginsConfig,
+  applyPluginsConfigResolved,
+  applyPluginsExtendHead,
   applyPluginsExtendRoutes,
   applyPluginsTransformFence,
   applyPluginsTransformMarkdown,
   applyPluginsTransformPageData,
   createPluginContext,
   invokePluginsBuildEnd,
+  invokePluginsBuildStart,
   normalizePlugins,
 } from "./pluginRuntime.js";
 import type {
@@ -27,6 +31,12 @@ export type {
   RouteDefinition,
 } from "./pluginTypes.js";
 export { PluginError } from "./pluginTypes.js";
+export {
+  PLUGIN_API_VERSION,
+  PLUGIN_HOOK_MATRIX,
+  assertPluginCompatible,
+} from "./pluginLifecycle.js";
+export type { PluginHookPhase } from "./pluginLifecycle.js";
 export {
   applyPluginsConfig,
   applyPluginsExtendHead,
@@ -190,4 +200,131 @@ export async function runBuildEnd(
 ): Promise<void> {
   const resolved = createTestResolvedConfig({ plugins: normalizePlugins(plugins), ...config });
   await invokePluginsBuildEnd(resolved, result);
+}
+
+const CONTRACT_PAGE = {
+  kind: "markdown" as const,
+  html: "<p>Hi</p>",
+  markdown: "Hi",
+  title: "Hi",
+  description: "",
+  meta: {},
+  headings: [],
+  relativePath: "guide.md",
+};
+
+export interface ContractProbe {
+  plugin: PreactPressPlugin;
+  calls: string[];
+  roots: string[];
+}
+
+/** Plugin that records every build-time hook. Each hook returns void or the input unchanged. */
+export function createContractProbe(name = "contract-probe"): ContractProbe {
+  const calls: string[] = [];
+  const roots: string[] = [];
+  const mark = (hook: string, root?: string) => {
+    calls.push(hook);
+    if (root) roots.push(root);
+  };
+  const plugin: PreactPressPlugin = {
+    name,
+    api: 1,
+    config() {
+      mark("config");
+    },
+    configResolved() {
+      mark("configResolved");
+    },
+    extendRoutes(routes) {
+      mark("extendRoutes");
+      return routes;
+    },
+    buildStart(context) {
+      mark("buildStart", context.root);
+    },
+    transformMarkdown(source) {
+      mark("transformMarkdown");
+      return source;
+    },
+    transformFence() {
+      mark("transformFence");
+    },
+    transformPageData(page) {
+      mark("transformPageData");
+      return page;
+    },
+    extendHead() {
+      mark("extendHead");
+      return [];
+    },
+    buildEnd() {
+      mark("buildEnd");
+    },
+  };
+  return { plugin, calls, roots };
+}
+
+/**
+ * One production build pipeline for the probe: config through buildEnd.
+ * Safe to call again in the same process with another root.
+ */
+export async function runProductionPluginPipeline(
+  plugin: PreactPressPlugin,
+  root: string,
+): Promise<void> {
+  const plugins = normalizePlugins([plugin]);
+  await applyPluginsConfig(createTestUserConfig(), plugins, root);
+  const config = createTestResolvedConfig({
+    root,
+    outDir: `${root}/dist`,
+    plugins,
+  });
+  await applyPluginsConfigResolved(config, plugins);
+  await applyPluginsExtendRoutes(config, [
+    { route: "/guide", file: `${root}/guide.md`, kind: "markdown" },
+  ]);
+  await invokePluginsBuildStart(config, { command: "build", mode: "production" });
+  await applyPluginsTransformMarkdown(config, "# Hi\n", {
+    route: "/guide",
+    file: `${root}/guide.md`,
+  });
+  await applyPluginsTransformFence(config, "ts", "export const n = 1;\n", "", {
+    route: "/guide",
+    file: `${root}/guide.md`,
+  });
+  await applyPluginsTransformPageData(config, "/guide", CONTRACT_PAGE);
+  await applyPluginsExtendHead(config, "/guide", CONTRACT_PAGE, {
+    command: "build",
+    mode: "production",
+  });
+  await invokePluginsBuildEnd(
+    config,
+    {
+      routes: ["/guide"],
+      pages: [{ route: "/guide", page: CONTRACT_PAGE }],
+      outDir: config.outDir,
+    },
+    { command: "build", mode: "production" },
+  );
+}
+
+export function assertHookOncePerBuild(calls: string[], builds: number): void {
+  const hooks = [
+    "config",
+    "configResolved",
+    "extendRoutes",
+    "buildStart",
+    "transformMarkdown",
+    "transformFence",
+    "transformPageData",
+    "extendHead",
+    "buildEnd",
+  ];
+  for (const hook of hooks) {
+    const seen = calls.filter((name) => name === hook).length;
+    if (seen !== builds) {
+      throw new Error(`hook ${hook} ran ${seen} times across ${builds} build(s)`);
+    }
+  }
 }

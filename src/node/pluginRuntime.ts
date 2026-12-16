@@ -12,6 +12,7 @@ import type {
   RouteDefinition,
 } from "./pluginTypes.js";
 import { PluginError } from "./pluginTypes.js";
+import { assertPluginCompatible } from "./pluginLifecycle.js";
 import { aiExportsPlugin } from "./plugins/llmsTxt.js";
 
 type EnforceRank = 0 | 1 | 2;
@@ -42,6 +43,7 @@ export function assertUniquePluginNames(plugins: PreactPressPlugin[]): void {
 
 export function normalizePlugins(plugins: PreactPressPlugin[] | undefined): PreactPressPlugin[] {
   const list = plugins ?? [];
+  for (const plugin of list) assertPluginCompatible(plugin);
   assertUniquePluginNames(list);
   return sortPlugins(list);
 }

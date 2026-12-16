@@ -32,3 +32,7 @@ Generated routes live under `/components/<export>`. A hand-written page at the s
 Theme switches set variables on the explorer stage. They do not change the documentation page theme. Contrast is reported only for 6-digit hex colors and is not a WCAG certification.
 
 The `component-library` starter is a working example. `@kamod-ch/ui` is not installed by that starter.
+
+## Limits
+
+The explorer renders an allowlisted demo, controls, and generated routes. It does not run Storybook interaction tests, stories files, or the Storybook addon ecosystem. Use it when the documentation site should show the component. Use Storybook when you need that tool's own runner.
