@@ -62,7 +62,9 @@ jobs:
         run: pnpm run build
 
       - name: Run benchmark
-        run: node benchmarks/scripts/run-benchmark.mjs --ci --skip-dev --output benchmarks/results/ci-latest.json
+        # Shared GitHub runners can produce isolated timing spikes. Use the median of
+        # three samples so a single noisy build does not fail the regression gate.
+        run: node benchmarks/scripts/run-benchmark.mjs --ci --skip-dev --repetitions 3 --output benchmarks/results/ci-latest.json
 
       - name: Compare against baseline
         run: node benchmarks/scripts/compare-results.mjs benchmarks/results/ci-latest.json benchmarks/results/baseline.ci.json

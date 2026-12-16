@@ -52,10 +52,10 @@ Full local run (slow — includes dev-server measurements):
 node benchmarks/scripts/run-benchmark.mjs
 ```
 
-CI mode (100 pages, no dev server):
+CI mode (100 pages, no dev server, median of three samples to reduce shared-runner noise):
 
 ```bash
-node benchmarks/scripts/run-benchmark.mjs --ci
+node benchmarks/scripts/run-benchmark.mjs --ci --skip-dev --repetitions 3
 ```
 
 ## Directory layout
@@ -122,7 +122,7 @@ GitHub Actions job `benchmark` runs on Node 22:
 
 1. Build PreactPress
 2. Generate 100-page fixture
-3. Run cold + warm build benchmarks
+3. Run three cold + warm build samples and report their medians
 4. Compare against committed `results/baseline.ci.json` (GitHub Actions hardware)
 
 Local developers comparing on their own machine should use `results/baseline.json` instead — absolute timings are not comparable across machines.

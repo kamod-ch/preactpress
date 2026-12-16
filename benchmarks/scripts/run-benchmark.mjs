@@ -282,15 +282,19 @@ async function benchmarkSize(pageCount, opts) {
   const repetitions = Math.max(1, opts.repetitions || 1);
   let cold = null;
   let warm = null;
+  let coldPeakMemoryMb = null;
   for (let sample = 0; sample < repetitions; sample += 1) {
     cold = await runBuild(fixturesRoot, { cold: true });
     coldSamples.push(cold.durationMs);
+    // Repeated in-process builds retain module and allocator memory. Keep the first
+    // cold sample so repetitions stabilize timings without inflating the RSS metric.
+    coldPeakMemoryMb ??= cold.peakMemoryMb;
     if (!opts.skipWarm) {
       warm = await runBuild(fixturesRoot, { cold: false });
       warmSamples.push(warm.durationMs);
     }
   }
-  cold = { durationMs: median(coldSamples), peakMemoryMb: cold.peakMemoryMb };
+  cold = { durationMs: median(coldSamples), peakMemoryMb: coldPeakMemoryMb };
   warm = opts.skipWarm
     ? cold
     : { durationMs: median(warmSamples), peakMemoryMb: warm.peakMemoryMb };
