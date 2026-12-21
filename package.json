@@ -1,6 +1,6 @@
 {
   "name": "@kamod-ch/preactpress",
-  "version": "3.3.3",
+  "version": "3.3.4",
   "description": "Vite and Preact powered static site generator",
   "keywords": [
     "markdown",
