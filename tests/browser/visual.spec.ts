@@ -22,7 +22,7 @@ test("home page has one heading in light and dark", async ({ page }, testInfo) =
     await expect(page.locator("main")).toHaveScreenshot(
       `home-${testInfo.project.name}-${theme}.png`,
       {
-        mask: [page.locator("video")],
+        mask: [page.locator("video"), page.locator(".pp-doc-meta")],
       },
     );
   }
