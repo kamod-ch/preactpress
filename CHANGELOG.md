@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.4
+
+### Patch Changes
+
+- 2bdad70: Update runtime dependencies: `@docsearch/css` and `@docsearch/js` 5.3, `markdown-it` 15.1, `node-html-parser` 9.0.22 and `vite` 8.4.4.
+
 ## 3.3.3
 
 ### Patch Changes
