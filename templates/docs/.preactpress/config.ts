@@ -86,7 +86,8 @@ export default defineConfig({
     outline: true,
     search: true,
     lastUpdated: true,
-    footer: "Built with PreactPress.",
+    footer:
+      "Made with [Preactpress](https://kamod-ch.github.io/preactpress/) and powered by [kamod.ch](https://kamod.ch)",
     socialLinks: [
       {
         icon: "github",
@@ -185,7 +186,8 @@ export default defineConfig({
       link: "/de/",
       description: "Kleine deutschsprachige i18n-Demo für PreactPress",
       themeConfig: {
-        footer: "Erstellt mit PreactPress.",
+        footer:
+          "Erstellt mit [Preactpress](https://kamod-ch.github.io/preactpress/) und powered by [kamod.ch](https://kamod.ch)",
         nav: [
           { text: "Start", link: "/de" },
           { text: "Einführung", link: "/de/guide/what-is-preactpress" },

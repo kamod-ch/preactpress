@@ -19,6 +19,18 @@ test("landing links honor the site base without a SPA fallback", async ({ page, 
     "href",
     `${prefix}/examples/playground`,
   );
+  const footer = page.locator(".pp-footer");
+  await expect(footer).toContainText("Made with Preactpress and powered by kamod.ch");
+  await expect(footer.getByRole("link", { name: "Preactpress" })).toHaveAttribute(
+    "href",
+    "https://kamod-ch.github.io/preactpress/",
+  );
+  await expect(footer.getByRole("link", { name: "kamod.ch" })).toHaveAttribute(
+    "href",
+    "https://kamod.ch",
+  );
+  await expect(page.locator(".pp-mkt-template img")).toHaveCount(13);
+
   await expect(page.locator("h1:visible")).toHaveCount(1);
   await expect(page.locator("h1:visible")).toHaveText(
     "Build documentation that understands your code.",

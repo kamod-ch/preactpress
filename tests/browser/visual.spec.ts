@@ -18,6 +18,11 @@ test("home page has one heading in light and dark", async ({ page }, testInfo) =
     }, theme);
     await page.goto("/");
     await settle(page);
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll(".pp-mkt-template img")].every(
+        (img) => img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0,
+      ),
+    );
     await expect(page.locator("h1:visible")).toHaveCount(1);
     await expect(page.locator("main")).toHaveScreenshot(
       `home-${testInfo.project.name}-${theme}.png`,

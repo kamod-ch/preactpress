@@ -7,6 +7,7 @@ import { resolvePageHeadMeta, titleTemplateFromMeta } from "../../shared/pageMet
 import { flattenSidebarLeafItems, resolveSidebarForRoute } from "../../shared/sidebar.js";
 import { resolveThemeLabels } from "../../shared/themeLabels.js";
 import { pageMarkdownForCopy } from "../../shared/aiMarkdown.js";
+import { parseFooterParts } from "../../shared/footerLinks.js";
 import {
   algoliaOptionsFromSearch,
   isAlgoliaSearchEnabled,
@@ -608,7 +609,17 @@ const Layout: FunctionalComponent<LayoutProps> = ({
         {chrome.aside !== "left" ? outline : null}
       </div>
       {chrome.showFooter && themeConfig.footer ? (
-        <footer class="pp-footer">{themeConfig.footer}</footer>
+        <footer class="pp-footer">
+          {parseFooterParts(themeConfig.footer).map((part, index) =>
+            part.type === "text" ? (
+              part.value
+            ) : (
+              <a key={`${part.href}-${index}`} href={withBase(site.base, part.href)}>
+                {part.text}
+              </a>
+            ),
+          )}
+        </footer>
       ) : null}
     </div>
   );

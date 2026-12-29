@@ -70,6 +70,7 @@ export interface ThemeConfig {
   /** Social account links shown in the nav bar. */
   socialLinks?: SocialLink[];
   tags?: boolean;
+  /** Site footer text. Markdown links such as `[kamod.ch](https://kamod.ch)` are rendered. */
   footer?: string;
   editLink?: {
     pattern: string;

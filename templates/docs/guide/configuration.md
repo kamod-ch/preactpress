@@ -75,19 +75,19 @@ Set `site.url` to the site origin, for example `https://example.com`, without a 
 
 ## Theme options
 
-| Option        | Purpose                                   |
-| ------------- | ----------------------------------------- |
-| `logo`        | URL or `{ light, dark }` image pair       |
-| `labels`      | Override localized UI labels              |
-| `nav`         | Header links and nested dropdowns         |
-| `sidebar`     | Global groups or path-prefix map          |
-| `outline`     | Enable or choose heading levels           |
-| `search`      | Local search or Algolia DocSearch         |
-| `socialLinks` | Built-in or custom SVG social icons       |
-| `tags`        | Show or hide page tag chips               |
-| `footer`      | Site footer text                          |
-| `editLink`    | Repository edit URL pattern using `:path` |
-| `lastUpdated` | Show page timestamps                      |
+| Option        | Purpose                                                                               |
+| ------------- | ------------------------------------------------------------------------------------- |
+| `logo`        | URL or `{ light, dark }` image pair                                                   |
+| `labels`      | Override localized UI labels                                                          |
+| `nav`         | Header links and nested dropdowns                                                     |
+| `sidebar`     | Global groups or path-prefix map                                                      |
+| `outline`     | Enable or choose heading levels                                                       |
+| `search`      | Local search or Algolia DocSearch                                                     |
+| `socialLinks` | Built-in or custom SVG social icons                                                   |
+| `tags`        | Show or hide page tag chips                                                           |
+| `footer`      | Site footer text. Markdown links such as `[kamod.ch](https://kamod.ch)` are rendered. |
+| `editLink`    | Repository edit URL pattern using `:path`                                             |
+| `lastUpdated` | Show page timestamps                                                                  |
 
 Available label keys are `skip`, `navigation`, `menu`, `closeMenu`, `search`, `filterPages`, `searchResults`, `previous`, `next`, `lastUpdated`, `onThisPage`, and `language`.
 

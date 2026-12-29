@@ -803,7 +803,31 @@
 }
 
 .pp-mkt-card-grid-starters {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+
+.pp-mkt-gallery-group {
+  margin-top: 36px;
+}
+
+.pp-mkt-gallery-group-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pp-mkt-gallery-group-heading h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+
+.pp-mkt-gallery-group-heading p {
+  margin: 0;
+  color: var(--pp-muted);
+  font-size: 0.88rem;
 }
 
 .pp-mkt-card {
@@ -863,7 +887,7 @@ a.pp-mkt-card:focus-visible {
 
 .pp-mkt-template {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   align-content: stretch;
   gap: 0;
   min-height: 0;
@@ -875,71 +899,87 @@ a.pp-mkt-card:focus-visible {
   display: block;
   text-decoration: none;
   border-bottom: 1px solid var(--pp-border);
+  background: color-mix(in srgb, var(--pp-code-bg) 70%, var(--pp-bg));
 }
 
 .pp-mkt-template-preview-link:hover .pp-mkt-template-preview {
   filter: brightness(1.03);
 }
 
+.pp-mkt-template-preview-link:focus-visible {
+  outline: 3px solid var(--pp-focus);
+  outline-offset: -3px;
+}
+
 .pp-mkt-template-preview {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: top center;
   background: color-mix(in srgb, var(--pp-code-bg) 70%, var(--pp-bg));
 }
 
+.pp-mkt-template-main {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+}
+
 .pp-mkt-template-body {
-  padding: 18px 22px 0;
+  padding: 18px 20px 0;
 }
 
 .pp-mkt-template-tag {
   margin: 0 0 8px;
   color: var(--pp-accent);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
+.pp-mkt-template-body h3 {
+  font-size: 1.18rem;
+}
+
 .pp-mkt-template-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin: 14px 0 0;
   padding: 0;
   list-style: none;
-  color: var(--pp-muted);
-  font-size: 0.9rem;
-  line-height: 1.45;
 }
 
 .pp-mkt-template-highlights li {
-  position: relative;
-  padding-left: 1rem;
-}
-
-.pp-mkt-template-highlights li + li {
-  margin-top: 6px;
-}
-
-.pp-mkt-template-highlights li::before {
-  content: "";
-  position: absolute;
-  top: 0.55em;
-  left: 0;
-  width: 0.35rem;
-  height: 0.35rem;
+  border: 1px solid var(--pp-border);
   border-radius: 999px;
-  background: var(--pp-accent);
+  background: color-mix(in srgb, var(--pp-bg) 70%, var(--pp-sidebar-bg));
+  color: var(--pp-muted);
+  padding: 4px 9px;
+  font-size: 0.78rem;
+  line-height: 1.3;
 }
 
 .pp-mkt-template-actions {
   display: grid;
   gap: 10px;
-  margin: 16px 22px 22px;
+  margin: 16px 20px 20px;
 }
 
 .pp-mkt-template .pp-mkt-copyable {
   margin: 0;
+  min-width: 0;
+}
+
+.pp-mkt-template .pp-mkt-copyable-code {
+  overflow-x: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 0.78rem;
 }
 
 .pp-mkt-template-demo {
@@ -959,6 +999,35 @@ a.pp-mkt-card:focus-visible {
 .pp-mkt-template-demo:hover {
   border-color: var(--pp-accent);
   background: color-mix(in srgb, var(--pp-accent) 10%, transparent);
+}
+
+.pp-mkt-template-demo:focus-visible {
+  outline: 3px solid var(--pp-focus);
+  outline-offset: 3px;
+}
+
+.pp-mkt-gallery-group-featured .pp-mkt-card-grid-starters {
+  grid-template-columns: 1fr;
+}
+
+.pp-mkt-gallery-group-featured .pp-mkt-template {
+  grid-template-columns: minmax(240px, 0.92fr) minmax(0, 1.08fr);
+  grid-template-rows: 1fr;
+}
+
+.pp-mkt-gallery-group-featured .pp-mkt-template-preview-link {
+  border-bottom: 0;
+  border-right: 1px solid var(--pp-border);
+}
+
+.pp-mkt-gallery-group-featured .pp-mkt-template-preview {
+  height: 100%;
+  min-height: 240px;
+  aspect-ratio: auto;
+}
+
+.pp-mkt-gallery-group-featured .pp-mkt-template-actions {
+  grid-template-columns: 1fr;
 }
 
 .pp-mkt-copyable {
@@ -1140,6 +1209,23 @@ a.pp-mkt-card:focus-visible {
   .pp-mkt-card-grid-three,
   .pp-mkt-card-grid-four {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .pp-mkt-gallery-group-featured .pp-mkt-template {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-mkt-gallery-group-featured .pp-mkt-template-preview-link {
+    border-right: 0;
+    border-bottom: 1px solid var(--pp-border);
+  }
+
+  .pp-mkt-gallery-group-featured .pp-mkt-template-preview {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
   }
 }
 

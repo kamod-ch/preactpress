@@ -38,6 +38,7 @@ const templates: TemplateCard[] = [
     description: "The slim starter: Getting Started, one MDX page, navigation, and local search.",
     highlights: ["No marketing pages", "One MDX demo", "Local search"],
     command: "pnpm dlx @kamod-ch/preactpress init my-guide --template guide",
+    previewSrc: "/templates/guide.webp",
     demo: true,
   },
   {
@@ -49,6 +50,7 @@ const templates: TemplateCard[] = [
       "A small UI kit with the component explorer, token preview, and generated component routes.",
     highlights: ["Component explorer", "Design tokens", "Prop search"],
     command: "pnpm dlx @kamod-ch/preactpress init my-ui --template component-library",
+    previewSrc: "/templates/component-library.webp",
     demo: true,
   },
   {
@@ -148,6 +150,7 @@ const templates: TemplateCard[] = [
       "Multi-version documentation. There is no separate live demo build for this starter.",
     highlights: ["Version switcher", "Current and archived"],
     command: "pnpm dlx @kamod-ch/preactpress init my-versions --template versions",
+    previewSrc: "/templates/versions.webp",
     demo: false,
   },
   {
@@ -159,6 +162,7 @@ const templates: TemplateCard[] = [
       "Docs inside a pnpm workspace. There is no separate live demo build for this starter.",
     highlights: ["Workspace packages", "Shared docs site"],
     command: "pnpm dlx @kamod-ch/preactpress init my-monorepo --template monorepo",
+    previewSrc: "/templates/monorepo.webp",
     demo: false,
   },
 ];
@@ -183,34 +187,55 @@ function TemplateCardView({ template }: { template: TemplateCard }) {
             class="pp-mkt-template-preview"
             src={siteHref(template.previewSrc)}
             alt={`${template.name} starter preview`}
-            loading="lazy"
+            loading="eager"
             width={640}
             height={400}
           />
         </a>
       ) : null}
-      <div class="pp-mkt-template-body">
-        <p class="pp-mkt-template-tag">{template.useCase}</p>
-        <h3>{template.name}</h3>
-        <p>{template.description}</p>
-        <ul class="pp-mkt-template-highlights">
-          {template.highlights.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </div>
-      <div class="pp-mkt-template-actions">
-        <CopyableCommand command={template.command} />
-        <a
-          class="pp-mkt-template-demo"
-          href={liveDemoHref(template)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {template.demo ? "Open live demo →" : "Read the template guide →"}
-        </a>
+      <div class="pp-mkt-template-main">
+        <div class="pp-mkt-template-body">
+          <p class="pp-mkt-template-tag">{template.useCase}</p>
+          <h3>{template.name}</h3>
+          <p>{template.description}</p>
+          <ul class="pp-mkt-template-highlights">
+            {template.highlights.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="pp-mkt-template-actions">
+          <CopyableCommand command={template.command} />
+          <a
+            class="pp-mkt-template-demo"
+            href={liveDemoHref(template)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {template.demo ? "Open live demo →" : "Read the template guide →"}
+          </a>
+        </div>
       </div>
     </article>
+  );
+}
+
+function GalleryGroup({ title, items }: { title: string; items: TemplateCard[] }) {
+  const featured = items.length <= 2;
+  return (
+    <div class={`pp-mkt-gallery-group${featured ? " pp-mkt-gallery-group-featured" : ""}`}>
+      <div class="pp-mkt-gallery-group-heading">
+        <h3>{title}</h3>
+        <p>
+          {items.length} {items.length === 1 ? "starter" : "starters"}
+        </p>
+      </div>
+      <div class="pp-mkt-card-grid pp-mkt-card-grid-starters">
+        {items.map((template) => (
+          <TemplateCardView key={template.id} template={template} />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -228,25 +253,16 @@ export default function TemplateGallery() {
         </p>
       </div>
       {groups.map((group) => (
-        <div key={group}>
-          <h3>{group}</h3>
-          <div class="pp-mkt-card-grid pp-mkt-card-grid-starters">
-            {templates
-              .filter((template) => template.group === group)
-              .map((template) => (
-                <TemplateCardView key={template.id} template={template} />
-              ))}
-          </div>
-        </div>
+        <GalleryGroup
+          key={group}
+          title={group}
+          items={templates.filter((template) => template.group === group)}
+        />
       ))}
-      <h3>More starters</h3>
-      <div class="pp-mkt-card-grid pp-mkt-card-grid-starters">
-        {templates
-          .filter((template) => template.group === null)
-          .map((template) => (
-            <TemplateCardView key={template.id} template={template} />
-          ))}
-      </div>
+      <GalleryGroup
+        title="More starters"
+        items={templates.filter((template) => template.group === null)}
+      />
     </section>
   );
 }

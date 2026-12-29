@@ -1399,6 +1399,15 @@ body::selection {
   width: 100%;
 }
 
+.pp-footer a {
+  color: var(--pp-accent);
+  text-underline-offset: 0.18em;
+}
+
+.pp-footer a:hover {
+  color: var(--pp-accent-strong);
+}
+
 .pp-nav-desktop {
   display: flex;
   align-items: center;
