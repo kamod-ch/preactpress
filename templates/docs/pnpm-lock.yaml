@@ -208,19 +208,19 @@ packages:
     resolution: {directory: ../../packages/plugin-analytics, type: directory}
     engines: {node: '>=20'}
     peerDependencies:
-      '@kamod-ch/preactpress': '>=3.3.3'
+      '@kamod-ch/preactpress': '>=3.3.4'
 
   '@preactpress/plugin-mermaid@file:../../packages/plugin-mermaid':
     resolution: {directory: ../../packages/plugin-mermaid, type: directory}
     engines: {node: '>=20'}
     peerDependencies:
-      '@kamod-ch/preactpress': '>=3.3.3'
+      '@kamod-ch/preactpress': '>=3.3.4'
 
   '@preactpress/plugin-playground@file:../../packages/plugin-playground':
     resolution: {directory: ../../packages/plugin-playground, type: directory}
     engines: {node: '>=20'}
     peerDependencies:
-      '@kamod-ch/preactpress': '>=3.3.3'
+      '@kamod-ch/preactpress': '>=3.3.4'
       preact: '>=10.0.0'
 
   '@prefresh/babel-plugin@0.5.4':

@@ -853,14 +853,14 @@ packages:
     resolution: {directory: ../../packages/plugin-component-explorer, type: directory}
     engines: {node: '>=20'}
     peerDependencies:
-      '@kamod-ch/preactpress': '>=3.3.3'
+      '@kamod-ch/preactpress': '>=3.3.4'
       preact: '>=10.0.0'
 
   '@preactpress/plugin-design-manifest@file:../../packages/plugin-design-manifest':
     resolution: {directory: ../../packages/plugin-design-manifest, type: directory}
     engines: {node: '>=20'}
     peerDependencies:
-      '@kamod-ch/preactpress': '>=3.3.3'
+      '@kamod-ch/preactpress': '>=3.3.4'
 
   '@prefresh/babel-plugin@0.5.4':
     resolution: {integrity: sha512-GSwqHGVem7AjnOKAkmLNbAExqZZFddf9S3ySOwowGEsJR8vwNKJ7Z/262fov5wra8LkDVSmFw3CjMGRdLoCmRA==}

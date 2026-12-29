@@ -51,7 +51,7 @@
     "vitest": "^4.1.12"
   },
   "peerDependencies": {
-    "@kamod-ch/preactpress": ">=3.3.3"
+    "@kamod-ch/preactpress": ">=3.3.4"
   },
   "engines": {
     "node": ">=20"
